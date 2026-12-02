@@ -1,0 +1,33 @@
+{% load l10n %}
+<div class="col product-item" data-category="{{ product.category_id }}" data-price="{{ product.price|unlocalize }}" data-date="{{ product.created_at|date:'U' }}">
+  <article class="product-card seller-product-card">
+    <details class="product-options">
+      <summary aria-label="Настройки товара {{ product.name }}">⋯</summary>
+      <div class="product-options-panel">
+      <form method="post" action="{% url 'seller_product_visibility' product.pk %}">
+        {% csrf_token %}
+        <label for="visibility-{{ product.pk }}">
+          <input type="checkbox" name="is_active" id="visibility-{{ product.pk }}" {% if product.is_active %}checked{% endif %}>
+          Отображать товар
+        </label>
+        <button type="submit" class="seller-primary-button">Сохранить</button>
+      </form>
+      <button type="button" class="product-delete-trigger" data-delete-url="{% url 'seller_product_delete' product.pk %}" data-product-name="{{ product.name }}">Удалить товар</button>
+      </div>
+    </details>
+    <a class="seller-product-link" href="{% url 'product_info:detail' product.slug %}">
+      <div class="product-image-wrap">
+        {% if product.image %}
+        <img class="product-image" src="{{ product.image.url }}" alt="{{ product.name }}">
+        {% else %}
+        <div class="product-image product-image-empty">Фото пока нет</div>
+        {% endif %}
+        <span class="status {% if product.is_active %}delivered{% else %}cancelled{% endif %}">{% if product.is_active %}Активен{% else %}Отключен{% endif %}</span>
+      </div>
+      <div class="product-category">{{ product.category.name }}</div>
+      <h3 class="product-title">{{ product.name }}</h3>
+      <p class="product-description">{{ product.description|truncatechars:100 }}</p>
+      <div class="product-bottom"><span class="product-price">{{ product.price|floatformat:2 }} ₽</span></div>
+    </a>
+  </article>
+</div>

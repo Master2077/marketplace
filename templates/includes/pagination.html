@@ -1,0 +1,19 @@
+{% if page_obj.has_other_pages %}
+<nav class="catalog-pagination" aria-label="Страницы товаров">
+  {% if page_obj.has_previous %}
+  <a href="?page={{ page_obj.previous_page_number }}" rel="prev">Назад</a>
+  {% endif %}
+  {% for number in page_numbers %}
+    {% if number == page_obj.paginator.ELLIPSIS %}
+    <span class="pagination-gap">{{ number }}</span>
+    {% elif number == page_obj.number %}
+    <span class="pagination-current" aria-current="page" aria-label="Страница {{ number }}">{{ number }}</span>
+    {% else %}
+    <a href="?page={{ number }}" aria-label="Страница {{ number }}">{{ number }}</a>
+    {% endif %}
+  {% endfor %}
+  {% if page_obj.has_next %}
+  <a href="?page={{ page_obj.next_page_number }}" rel="next">Вперёд</a>
+  {% endif %}
+</nav>
+{% endif %}

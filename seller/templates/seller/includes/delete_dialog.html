@@ -1,0 +1,12 @@
+<dialog class="product-delete-dialog" id="deleteProductDialog" aria-labelledby="deleteProductTitle" aria-describedby="deleteProductDescription">
+  <h2 id="deleteProductTitle">Удалить товар?</h2>
+  <p id="deleteProductDescription">Товар «<span id="deleteProductName"></span>» будет удалён. Отменить это действие нельзя.</p>
+  <form method="post" id="deleteProductForm">
+    {% csrf_token %}
+    <input type="hidden" name="confirm_delete" value="yes">
+    <div class="product-form-actions">
+      <button type="button" class="product-delete-cancel" id="cancelProductDelete" autofocus>Отмена</button>
+      <button type="submit" class="seller-primary-button">Удалить товар</button>
+    </div>
+  </form>
+</dialog>

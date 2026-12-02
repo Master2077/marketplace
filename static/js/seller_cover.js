@@ -1,0 +1,140 @@
+(() => {
+  const editor = document.getElementById("profileEditor");
+  const form = document.getElementById("profileEditorForm");
+  const avatarPanel = document.getElementById("avatarEditorPanel");
+  const coverPanel = document.getElementById("coverEditorPanel");
+  const previous = document.getElementById("previousProfileMedia");
+  const next = document.getElementById("nextProfileMedia");
+  const title = document.getElementById("profileMediaTitle");
+  const input = form.elements.namedItem("profile-cover");
+  const preview = document.getElementById("coverPreview");
+  const error = document.getElementById("coverPreviewError");
+  const savedContent = preview.innerHTML;
+  let objectUrl = null;
+
+  function initializeMedia(container) {
+    const main = container.querySelector("video.cover-main");
+    const blur = container.querySelector("video.cover-blur");
+    if (!main) return;
+    const play = container.querySelector(".cover-play");
+    const sound = container.querySelector(".cover-sound");
+    blur.muted = true;
+    function synchronize() {
+      if (blur.readyState && Math.abs(blur.currentTime - main.currentTime) > 0.15) blur.currentTime = main.currentTime;
+    }
+    main.addEventListener("play", () => {
+      play.textContent = "Пауза";
+      synchronize();
+      blur.play().catch(() => {});
+    });
+    main.addEventListener("pause", () => { play.textContent = "Воспроизвести"; blur.pause(); });
+    main.addEventListener("timeupdate", synchronize);
+    main.addEventListener("seeking", synchronize);
+    main.addEventListener("volumechange", () => {
+      sound.textContent = main.muted ? "Включить звук" : "Выключить звук";
+      sound.setAttribute("aria-pressed", String(!main.muted));
+    });
+    play.addEventListener("click", () => {
+      if (main.paused) main.play().catch(() => { play.textContent = "Повторить воспроизведение"; });
+      else main.pause();
+    });
+    sound.addEventListener("click", () => {
+      const enable = main.muted;
+      if (enable) document.querySelectorAll("video.cover-main").forEach((video) => { if (video !== main) video.muted = true; });
+      main.muted = !enable;
+      if (enable) main.play().catch(() => { main.muted = true; });
+    });
+    if (container.dataset.preview !== "true") {
+      main.play().then(() => {
+        play.textContent = "Пауза";
+        synchronize();
+        blur.play().catch(() => {});
+      }).catch(() => {});
+    }
+  }
+
+  function showPanel(cover) {
+    avatarPanel.hidden = cover;
+    coverPanel.hidden = !cover;
+    previous.hidden = !cover;
+    next.hidden = cover;
+    title.textContent = cover ? "Обложка" : "Аватар";
+    const video = preview.querySelector("video.cover-main");
+    if (video) {
+      if (cover) video.play().catch(() => {});
+      else { video.pause(); video.muted = true; }
+    }
+  }
+
+  function reportError(message) {
+    input.setCustomValidity(message);
+    error.textContent = message;
+    error.hidden = !message;
+  }
+
+  previous.addEventListener("click", () => showPanel(false));
+  next.addEventListener("click", () => showPanel(true));
+  input.addEventListener("invalid", () => showPanel(true));
+  form.addEventListener("invalid", (event) => {
+    if (event.target.name.startsWith("profile-avatar")) showPanel(false);
+  }, true);
+  input.addEventListener("change", () => {
+    preview.querySelectorAll("video").forEach((video) => video.pause());
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+    objectUrl = null;
+    reportError("");
+    const file = input.files[0];
+    if (!file) {
+      preview.innerHTML = savedContent;
+      initializeMedia(preview);
+      return;
+    }
+    if (file.size > 100 * 1024 * 1024) { reportError("Размер файла должен быть не больше 100 МБ."); return; }
+    const videoFile = /\.(mp4|webm)$/i.test(file.name);
+    if (!videoFile && !/\.(jpe?g|png|webp)$/i.test(file.name)) {
+      reportError("Выберите JPG, PNG, WebP, MP4 или WebM."); return;
+    }
+    objectUrl = URL.createObjectURL(file);
+    const currentUrl = objectUrl;
+    preview.replaceChildren();
+    const blur = document.createElement(videoFile ? "video" : "img");
+    const main = document.createElement(videoFile ? "video" : "img");
+    blur.className = "cover-blur"; main.className = "cover-main";
+    blur.setAttribute("aria-hidden", "true");
+    if (!videoFile) {
+      blur.alt = ""; main.alt = "Предпросмотр обложки";
+      main.addEventListener("error", () => { if (objectUrl === currentUrl) reportError("Не удалось прочитать изображение."); });
+    } else {
+      reportError("Дождитесь проверки видео.");
+      [blur, main].forEach((video) => { video.muted = true; video.loop = true; video.playsInline = true; video.preload = "metadata"; });
+      main.addEventListener("loadedmetadata", () => {
+        if (objectUrl !== currentUrl) return;
+        if (!Number.isFinite(main.duration) || main.duration <= 0 || main.duration > 30) {
+          reportError("Видео должно длиться не больше 30 секунд."); return;
+        }
+        reportError("");
+        if (!coverPanel.hidden && editor.open) main.play().catch(() => {});
+      });
+      main.addEventListener("error", () => { if (objectUrl === currentUrl) reportError("Браузер не может воспроизвести видео. Выберите MP4 (H.264) или WebM."); });
+    }
+    preview.append(blur, main);
+    if (videoFile) {
+      const controls = document.createElement("div"); controls.className = "cover-controls";
+      const play = document.createElement("button"); play.type = "button"; play.className = "cover-play"; play.textContent = "Воспроизвести";
+      const sound = document.createElement("button"); sound.type = "button"; sound.className = "cover-sound"; sound.textContent = "Включить звук"; sound.setAttribute("aria-pressed", "false");
+      controls.append(play, sound); preview.append(controls); initializeMedia(preview);
+    }
+    blur.src = currentUrl; main.src = currentUrl;
+  });
+  editor.addEventListener("close", () => {
+    preview.querySelectorAll("video").forEach((video) => video.pause());
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+    objectUrl = null;
+    reportError("");
+    preview.innerHTML = savedContent;
+    initializeMedia(preview);
+    showPanel(false);
+  });
+  document.querySelectorAll("[data-cover-media]").forEach(initializeMedia);
+  if (coverPanel.dataset.hasErrors === "true") showPanel(true);
+})();

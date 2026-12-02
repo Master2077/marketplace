@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Вход в кабинет — MarketPlace{% endblock %}
+{% block page_styles %}<link href="{% static 'css/seller.css' %}" rel="stylesheet">{% endblock %}
+{% block content %}
+<section class="product-form-panel">
+  <h1>Вход в кабинет</h1>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}{% include "seller/includes/form_field.html" %}{% endfor %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="seller-primary-button" type="submit">Войти</button>
+  </form>
+</section>
+{% endblock %}

@@ -19,6 +19,7 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("", include("home.urls")),
     path("", include("catalog.urls")),
+    path("catalog/product/", include("product_info.urls")),
     path("", include("favorites.urls")),
     path("", include("orders.urls")),
     path("", include("user_profile.urls")),

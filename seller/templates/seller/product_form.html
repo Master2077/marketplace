@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Добавить товар — MarketPlace{% endblock %}
+{% block page_styles %}
+<link href="{% static 'css/seller.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<section class="product-form-panel" aria-labelledby="form-title">
+  <h1 id="form-title">Добавить товар</h1>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}
+      {% include "seller/includes/form_field.html" %}
+    {% endfor %}
+    <div class="product-form-actions">
+      <button class="seller-primary-button" type="submit">Добавить товар</button>
+      <a class="seller-cancel" href="{% url 'seller' %}">Отмена</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

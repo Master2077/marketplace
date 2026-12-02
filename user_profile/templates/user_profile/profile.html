@@ -1,44 +1,15 @@
+{% extends "base.html" %}
 {% load static %}
 
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Профиль пользователя — MarketPlace</title>
+{% block title %}Профиль пользователя — MarketPlace{% endblock %}
 
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+{% block icons_url %}https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css{% endblock %}
 
-  <link href="{% static 'css/common.css' %}" rel="stylesheet">
-  <link href="{% static 'css/profile.css' %}" rel="stylesheet">
-</head>
+{% block page_styles %}<link href="{% static 'css/profile.css' %}" rel="stylesheet">{% endblock %}
 
-<body>
+{% block main_attributes %} class="main-content"{% endblock %}
 
-  <!-- Боковое меню — единое для всех страниц проекта -->
-  <aside class="sidebar">
-    <a class="brand" href="{% url 'home' %}"><span class="brand-mark"><i class="bi bi-bag-fill"></i></span>MarketPlace</a>
-    <div class="side-label">Магазин</div>
-    <nav>
-      <a class="nav-link-custom" href="{% url 'home' %}"><i class="bi bi-house"></i><span>Главная</span></a>
-      <a class="nav-link-custom" href="{% url 'catalog' %}"><i class="bi bi-grid"></i><span>Каталог</span></a>
-      <a class="nav-link-custom" href="{% url 'favorites' %}"><i class="bi bi-heart"></i><span>Избранное</span></a>
-      <a class="nav-link-custom" href="{% url 'orders' %}"><i class="bi bi-box-seam"></i><span>Мои заказы</span></a>
-    </nav>
-    <div class="side-label mt-3">Аккаунт</div>
-    <nav>
-      <a class="nav-link-custom active" href="{% url 'user_profile' %}"><i class="bi bi-person-circle"></i><span>Профиль</span></a>
-      <a class="nav-link-custom" href="{% url 'seller' %}"><i class="bi bi-shop"></i><span>Страница автора</span></a>
-    </nav>
-    <div class="sidebar-bottom">
-      <a class="footer-link" href="{% url 'contacts' %}"><i class="bi bi-envelope"></i><span>Контакты</span></a>
-      <div class="copyright">© 2026 Marketplace<br>Покупайте у любимых авторов</div>
-    </div>
-  </aside>
-
-  <!-- Основная область -->
-  <main class="main-content">
+{% block content %}
 
     <!-- Верхняя панель: аватар слева, настройки справа -->
     <div class="topbar">
@@ -210,10 +181,10 @@
     <div class="demo-note">
       Информация на странице является демонстрационной
     </div>
+{% endblock %}
 
-  </main>
-
-  <script>
+{% block scripts %}
+<script>
     // Горизонтальная карусель доставок
     const deliveryTrack = document.getElementById('deliveryTrack');
 
@@ -236,6 +207,4 @@
       alert('Раздел настроек будет добавлен позже.');
     });
   </script>
-
-</body>
-</html>
+{% endblock %}

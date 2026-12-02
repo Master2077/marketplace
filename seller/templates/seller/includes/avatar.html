@@ -1,0 +1,4 @@
+{% load l10n %}
+<span class="avatar-crop {{ crop_class }}" {% if crop_id %}id="{{ crop_id }}"{% endif %} style="--avatar-x: {{ profile.avatar_x|unlocalize }}%; --avatar-y: {{ profile.avatar_y|unlocalize }}%; --avatar-zoom: {{ profile.avatar_zoom|unlocalize }};">
+  <img class="avatar-crop-image" {% if image_id %}id="{{ image_id }}"{% endif %} src="{{ profile.avatar_url }}" alt="Аватар {{ profile.display_name }}" draggable="false">
+</span>
