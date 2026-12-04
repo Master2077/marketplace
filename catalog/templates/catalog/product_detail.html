@@ -2,7 +2,7 @@
 {% load static %}
 
 {% block title %}{{ product.name }} — MarketPlace{% endblock %}
-{% block page_styles %}<link href="{% static 'css/product_info.css' %}" rel="stylesheet">{% endblock %}
+{% block page_styles %}<link href="{% static 'css/product_detail.css' %}" rel="stylesheet">{% endblock %}
 {% block main_attributes %}class="product-page"{% endblock %}
 
 {% block content %}
@@ -31,6 +31,6 @@
       <button class="product-buy" type="button" aria-describedby="purchase-note" {% if not product.stock %}disabled{% endif %}>Купить</button>
       <p class="purchase-note" id="purchase-note">{% if product.stock %}Оформление покупки пока недоступно.{% else %}Нет в наличии.{% endif %}</p>
     </div>
-    {% include "product_info/includes/description.html" %}
+    {% include "catalog/includes/product_description.html" %}
   </article>
 {% endblock %}

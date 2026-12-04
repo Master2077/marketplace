@@ -46,7 +46,6 @@ INSTALLED_APPS = [
     # Приложения страниц
     "home",
     "catalog",
-    "product_info",
     "favorites",
     "orders",
     "user_profile",

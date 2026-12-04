@@ -15,7 +15,7 @@
       <button type="button" class="product-delete-trigger" data-delete-url="{% url 'seller_product_delete' product.pk %}" data-product-name="{{ product.name }}">Удалить товар</button>
       </div>
     </details>
-    <a class="seller-product-link" href="{% url 'product_info:detail' product.slug %}">
+    <a class="seller-product-link" href="{% url 'product_detail' product.slug %}">
       <div class="product-image-wrap">
         {% if product.image %}
         <img class="product-image" src="{{ product.image.url }}" alt="{{ product.name }}">
