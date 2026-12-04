@@ -1,0 +1,48 @@
+/* Переключение товаров и блога автора */
+.author-sections { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0 0 24px; font-size: 21px; font-weight: 700; }
+ .author-sections [role="tab"] { padding: 0; border: 0; background: transparent; color: var(--muted); font: inherit; cursor: pointer; }
+.author-sections [role="tab"][aria-selected="true"], .author-sections [role="tab"]:hover { color: var(--accent, #e53935); }
+.author-sections [role="tab"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; }
+.author-panels { display: grid; }
+.author-panel { grid-area: 1 / 1; min-width: 0; align-self: start; }
+.author-panel[hidden], .add-product-button[hidden] { display: none; }
+.author-panels.is-switching { overflow: hidden; overflow: clip; }
+.author-sections > span { color: var(--muted); }
+/* Лента до 640 px, справа — место для будущих уровней доступа. */
+.blog-layout { display: grid; grid-template-columns: minmax(0, 640px) minmax(200px, 280px); gap: 32px; max-width: 952px; margin-left: 185px; align-items: start; }
+.author-blog { display: grid; gap: 24px; min-width: 0; }
+.blog-access-levels { min-width: 0; }
+.blog-post { min-width: 0; overflow: hidden; overflow-wrap: anywhere; border: 1px solid var(--border); border-radius: 14px; background: var(--panel); }
+.blog-post-date { display: flex; justify-content: space-between; gap: 16px; padding: 14px 20px; border-bottom: 1px solid rgb(255 255 255 / 25%); font-size: 12px; color: var(--muted); }
+.blog-draft-status::before { content: none; }
+.blog-post-actions { display: flex; align-items: center; gap: 10px; }
+.blog-post-edit { display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--border); border-radius: 50%; color: var(--muted); text-decoration: none; }
+.blog-post-edit:hover { color: var(--accent); border-color: var(--accent); }
+.blog-post-edit:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.blog-post-title { margin: 0; padding: 18px 20px; border-bottom: 1px solid rgb(255 255 255 / 25%); font-size: 24px; font-weight: 700; line-height: 1.3; }
+.blog-post-preview { display: block; width: 100%; height: auto; max-height: 600px; object-fit: contain; background: var(--bg); }
+.blog-post-content { padding: 20px; line-height: 1.7; }
+.blog-post-preview + .blog-post-content { border-top: 1px solid rgb(255 255 255 / 25%); }
+.blog-post-content p:last-child { margin-bottom: 0; }
+.blog-post-views { padding: 12px 20px; border-top: 1px solid rgb(255 255 255 / 25%); text-align: right; color: var(--muted); font-size: 12px; }
+@media (max-width: 1199px) {
+  .blog-layout { margin-left: 0; gap: 24px; grid-template-columns: minmax(0, 640px) minmax(160px, 240px); }
+}
+@media (max-width: 767px) {
+  .blog-layout { grid-template-columns: minmax(0, 640px); }
+  .blog-access-levels { display: none; }
+  .blog-post-title { font-size: 21px; }
+}
+
+.blog-post-options { position: relative; top: auto; right: auto; }
+.blog-post-options .product-options-panel { width: 170px; }
+.blog-post-options .product-delete-trigger { margin: 0; padding: 0; border: 0; }
+
+.blog-post-text { white-space: pre-wrap; overflow: hidden; max-height: 10.2em; line-height: 1.7; }
+.blog-post-text.is-expanded { max-height: none; }
+.blog-text-toggle { display: block; margin: 10px 0 0 auto; padding: 4px 0 4px 12px; border: 0; background: none; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; }
+.blog-text-toggle[hidden] { display: none; }
+.blog-text-toggle:hover { color: var(--text); }
+.blog-text-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.home-blog-feed { width: min(100%, 640px); margin: 0 auto; }

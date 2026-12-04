@@ -1,0 +1,16 @@
+<aside class="sidebar">
+    <a class="brand" href="{% url 'home' %}"><span class="brand-mark"><i class="bi bi-bag-fill"></i></span>MarketPlace</a>
+    <div class="side-label">Магазин</div>
+    <nav>
+      <a class="nav-link-custom{% if request.resolver_match.url_name == 'home' %} active{% endif %}" href="{% url 'home' %}"><i class="bi bi-house"></i><span>Главная</span></a>
+      <a class="nav-link-custom{% if request.resolver_match.url_name == 'catalog' %} active{% endif %}" href="{% url 'catalog' %}"><i class="bi bi-grid"></i><span>Каталог</span></a>
+      <a class="nav-link-custom{% if request.resolver_match.url_name == 'favorites' %} active{% endif %}" href="{% url 'favorites' %}"><i class="bi bi-heart"></i><span>Избранное</span></a>
+      <a class="nav-link-custom{% if request.resolver_match.url_name == 'orders' %} active{% endif %}" href="{% url 'orders' %}"><i class="bi bi-box-seam"></i><span>Мои заказы</span></a>
+    </nav>
+    <div class="side-label mt-3">Аккаунт</div>
+    <nav>
+      <a class="nav-link-custom{% if request.resolver_match.url_name == 'user_profile' %} active{% endif %}" href="{% url 'user_profile' %}"><i class="bi bi-person-circle"></i><span>Профиль</span></a>
+      <a class="nav-link-custom{% if request.resolver_match.url_name == 'seller' or request.resolver_match.url_name == 'seller_product_create' %} active{% endif %}" href="{% url 'seller' %}"><i class="bi bi-shop"></i><span>Страница автора</span></a>
+    </nav>
+    {% include "includes/footer.html" %}
+  </aside>

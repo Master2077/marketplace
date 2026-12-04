@@ -1,0 +1,9 @@
+<section class="product-about" aria-labelledby="about-title">
+  <h2 id="about-title">О товаре</h2>
+  <div class="product-description">{{ product.description|linebreaks }}</div>
+  <dl class="product-facts">
+    <div><dt>Категория</dt><dd>{{ product.category.name }}</dd></div>
+    <div><dt>Артикул</dt><dd>{{ product.sku }}</dd></div>
+    <div><dt>Наличие</dt><dd>{% if product.stock %}{{ product.stock }} шт.{% else %}Нет в наличии{% endif %}</dd></div>
+  </dl>
+</section>

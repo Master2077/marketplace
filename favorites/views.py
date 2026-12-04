@@ -1,6 +1,5 @@
-from django.shortcuts import render
+from django.views.generic import TemplateView
 
 
-def favorites(request):
-    """Страница «Избранное»."""
-    return render(request, "favorites/favorites.html")
+class FavoritesView(TemplateView):
+    template_name = "favorites/favorites.html"

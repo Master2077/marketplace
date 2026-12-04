@@ -1,44 +1,11 @@
+{% extends "base.html" %}
 {% load static %}
 
-<!doctype html>
-<html lang="ru">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Маркетплейс</title>
+{% block title %}Маркетплейс{% endblock %}
 
-  <link
-    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-    rel="stylesheet"
-  >
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+{% block page_styles %}<link href="{% static 'css/index.css' %}" rel="stylesheet"><link href="{% static 'css/blog.css' %}" rel="stylesheet">{% endblock %}
 
-  <link href="{% static 'css/common.css' %}" rel="stylesheet">
-  <link href="{% static 'css/index.css' %}" rel="stylesheet">
-</head>
-
-<body>
-  <aside class="sidebar">
-    <a class="brand" href="{% url 'home' %}"><span class="brand-mark"><i class="bi bi-bag-fill"></i></span>MarketPlace</a>
-    <div class="side-label">Магазин</div>
-    <nav>
-      <a class="nav-link-custom active" href="{% url 'home' %}"><i class="bi bi-house"></i><span>Главная</span></a>
-      <a class="nav-link-custom" href="{% url 'catalog' %}"><i class="bi bi-grid"></i><span>Каталог</span></a>
-      <a class="nav-link-custom" href="{% url 'favorites' %}"><i class="bi bi-heart"></i><span>Избранное</span></a>
-      <a class="nav-link-custom" href="{% url 'orders' %}"><i class="bi bi-box-seam"></i><span>Мои заказы</span></a>
-    </nav>
-    <div class="side-label mt-3">Аккаунт</div>
-    <nav>
-      <a class="nav-link-custom" href="{% url 'user_profile' %}"><i class="bi bi-person-circle"></i><span>Профиль</span></a>
-      <a class="nav-link-custom" href="{% url 'seller' %}"><i class="bi bi-shop"></i><span>Страница автора</span></a>
-    </nav>
-    <div class="sidebar-bottom">
-      <a class="footer-link" href="{% url 'contacts' %}"><i class="bi bi-envelope"></i><span>Контакты</span></a>
-      <div class="copyright">© 2026 Marketplace<br>Покупайте у любимых авторов</div>
-    </div>
-  </aside>
-
-  <main>
+{% block content %}
     <div class="topbar">
       <input class="search-box" type="search" placeholder="Поиск товаров и продавцов">
       <button
@@ -79,52 +46,25 @@
       </div>
     </section>
 
-    <section aria-labelledby="products-title">
-      <h2 class="section-title" id="products-title">Популярные товары</h2>
-
-      <div class="row row-cols-2 row-cols-lg-3 row-cols-xxl-4 g-3">
-        <div class="col">
-          <article class="product-card">
-            <img class="product-image" src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=500&q=80" alt="Беспроводные наушники">
-            <h3 class="product-title">Беспроводные наушники</h3>
-            <p class="product-seller">Продавец: ГаджетМаркет</p>
-            <div class="product-price">3 490 ₽</div>
-            <button class="btn buy-button">Купить</button>
-          </article>
-        </div>
-
-        <div class="col">
-          <article class="product-card">
-            <img class="product-image" src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=500&q=80" alt="Кроссовки">
-            <h3 class="product-title">Кроссовки для прогулок</h3>
-            <p class="product-seller">Продавец: Стиль рядом</p>
-            <div class="product-price">5 790 ₽</div>
-            <button class="btn buy-button">Купить</button>
-          </article>
-        </div>
-
-        <div class="col">
-          <article class="product-card">
-            <img class="product-image" src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=500&q=80" alt="Наручные часы">
-            <h3 class="product-title">Часы с классическим дизайном</h3>
-            <p class="product-seller">Продавец: Анастасия</p>
-            <div class="product-price">2 890 ₽</div>
-            <button class="btn buy-button">Купить</button>
-          </article>
-        </div>
-
-        <div class="col">
-          <article class="product-card">
-            <img class="product-image" src="https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?auto=format&fit=crop&w=500&q=80" alt="Фотоаппарат">
-            <h3 class="product-title">Компактный фотоаппарат</h3>
-            <p class="product-seller">Продавец: ГаджетМаркет</p>
-            <div class="product-price">24 990 ₽</div>
-            <button class="btn buy-button">Купить</button>
-          </article>
-        </div>
+    {% include "includes/content_tabs.html" with tabs_label="Разделы главной" products_label="Товары" blog_label="Блог" %}
+    <div class="author-panels" id="authorPanels">
+      <div class="author-panel" id="productsPanel" role="tabpanel" aria-labelledby="productsTab"{% if section == 'blog' %} hidden inert{% endif %}>
+        {% include "home/includes/products.html" %}
       </div>
-    </section>
-  </main>
+      <div class="author-panel" id="blogPanel" role="tabpanel" aria-labelledby="blogTab"{% if section == 'products' %} hidden inert{% endif %}>
+        <section class="author-blog home-blog-feed" aria-label="Посты авторов">
+          {% for post in blog_posts %}
+            {% include "blog/includes/post_card.html" with show_author=True hide_actions=True %}
+          {% empty %}
+            <p>Опубликованных постов пока нет.</p>
+          {% endfor %}
+          {% include "includes/pagination.html" with page_obj=blog_posts page_numbers=blog_page_numbers query_prefix="section=blog&blog_page=" pagination_label="Страницы блога" %}
+        </section>
+      </div>
+    </div>
+{% endblock %}
+
+{% block extra_content %}
 
   <div
     class="offcanvas offcanvas-end"
@@ -163,7 +103,11 @@
       </a>
     </div>
   </div>
+{% endblock %}
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-</body>
-</html>
+{% block scripts %}
+{% include "includes/blog_view_tracking.html" %}
+{% include "includes/bootstrap_scripts.html" %}
+<script src="{% static 'js/seller_tabs.js' %}" defer></script>
+<script src="{% static 'js/blog_text.js' %}" defer></script>
+{% endblock %}

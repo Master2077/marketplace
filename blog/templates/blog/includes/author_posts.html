@@ -1,0 +1,13 @@
+<div class="blog-layout">
+<section class="author-blog" aria-label="Ваш блог">
+  {% for post in blog_posts %}
+    {% include "blog/includes/post_card.html" %}
+  {% empty %}
+    <div class="info-panel">
+      <h2 class="panel-title">В вашем блоге пока нет записей</h2>
+      <p>Здесь появятся ваши публикации и черновики.</p>
+    </div>
+  {% endfor %}
+</section>
+<aside class="blog-access-levels" aria-label="Уровни доступа"></aside>
+</div>

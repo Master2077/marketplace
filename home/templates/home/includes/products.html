@@ -1,0 +1,24 @@
+    <section aria-labelledby="products-title">
+      <h2 class="visually-hidden" id="products-title">Товары</h2>
+
+      <div class="row row-cols-2 row-cols-lg-4 g-3">
+        {% for product in products %}
+        <div class="col">
+          <article class="product-card">
+            {% if product.image %}
+            <a href="{% url 'product_detail' product.slug %}"><img class="product-image" src="{{ product.image.url }}" alt="{{ product.name }}"></a>
+            {% endif %}
+            <h3 class="product-title"><a class="text-reset text-decoration-none" href="{% url 'product_detail' product.slug %}">{{ product.name }}</a></h3>
+            {% include "includes/product_author.html" with author_class="product-seller" %}
+            <p class="product-seller">Категория: {{ product.category.name }}</p>
+            <p class="product-seller">{{ product.description|truncatechars:100 }}</p>
+            <div class="product-price">{{ product.price|floatformat:2 }} ₽</div>
+            <button class="btn buy-button">Купить</button>
+          </article>
+        </div>
+        {% empty %}
+        <p>Товаров пока нет.</p>
+        {% endfor %}
+      </div>
+      {% include "includes/pagination.html" %}
+    </section>

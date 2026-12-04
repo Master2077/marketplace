@@ -1,0 +1,61 @@
+    <!-- Панель фильтров — отдельная горизонтальная зона -->
+    <section class="filters-panel" aria-label="Фильтры товаров">
+      <div class="filters-heading">
+        <button class="reset-filters" id="resetFilters" type="button">Сбросить фильтры</button>
+      </div>
+
+      <div class="filter-row">
+        <div class="filter-field">
+          <label for="categoryFilter">Категория</label>
+          <select class="dark-control" id="categoryFilter">
+            <option value="all">Все категории</option>
+            {% for category in categories %}
+            <option value="{{ category.pk }}">{{ category.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label for="minPrice">Цена от, ₽</label>
+          <input class="dark-control" id="minPrice" type="number" min="0" placeholder="0">
+        </div>
+
+        <div class="filter-field">
+          <label for="maxPrice">Цена до, ₽</label>
+          <input class="dark-control" id="maxPrice" type="number" min="0" placeholder="Без лимита">
+        </div>
+
+        <div class="filter-field">
+          <label for="sortFilter">Сортировка</label>
+          <select class="dark-control" id="sortFilter">
+            <option value="newest">Сначала новинки</option>
+            <option value="cheap">Сначала дешевле</option>
+            <option value="expensive">Сначала дороже</option>
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label for="productSearch">Поиск по товарам</label>
+          <input class="dark-control" id="productSearch" type="search" placeholder="Название товара...">
+        </div>
+      </div>
+    </section>
+
+    <!-- Товары из базы данных -->
+    <section aria-labelledby="products-title">
+      <div class="products-heading">
+        <h2 id="products-title" class="visually-hidden">Ваши товары</h2>
+        <span class="products-count" id="productsCount">Всего товаров: {{ products|length }}</span>
+      </div>
+
+      <div class="row row-cols-2 row-cols-lg-3 row-cols-xxl-4 g-3" id="productsGrid">
+        {% for product in products %}
+          {% include "seller/includes/product_card.html" %}
+        {% endfor %}
+      </div>
+
+      <div class="empty-state" id="emptyState">
+        <strong>Товары не найдены</strong>
+        Добавьте товар или измените параметры фильтров.
+      </div>
+    </section>

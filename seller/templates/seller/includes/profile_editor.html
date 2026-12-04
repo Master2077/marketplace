@@ -1,0 +1,42 @@
+<dialog id="profileEditor" class="profile-editor" aria-labelledby="profileEditorTitle" data-has-errors="{% if profile_form.errors %}true{% else %}false{% endif %}">
+  <h2 id="profileEditorTitle">Редактировать профиль</h2>
+  <form method="post" enctype="multipart/form-data" action="{% url 'seller' %}{% if section == 'blog' %}?section=blog{% endif %}" id="profileEditorForm">
+    {% csrf_token %}
+    {{ profile_form.non_field_errors }}
+    <section class="profile-media-editor" aria-label="Аватар и обложка">
+      <div class="profile-media-heading">
+        <button type="button" id="previousProfileMedia" class="media-arrow" aria-label="К настройке аватара" hidden>←</button>
+        <h3 id="profileMediaTitle" aria-live="polite">Аватар</h3>
+        <button type="button" id="nextProfileMedia" class="media-arrow" aria-label="К настройке обложки">→</button>
+      </div>
+    <div class="profile-avatar-field" id="avatarEditorPanel">
+      {% include "seller/includes/avatar.html" with crop_class="avatar-crop-editor" crop_id="avatarCrop" image_id="avatarPreview" %}
+      <label for="{{ profile_form.avatar.id_for_label }}" class="profile-avatar-picker">Изменить аватар</label>
+      {{ profile_form.avatar }}
+      {{ profile_form.avatar.errors }}
+      <p class="field-help">Перетащите изображение внутри круга или настройте область ползунками.</p>
+      <div class="avatar-crop-controls">
+        {% include "seller/includes/form_field.html" with field=profile_form.avatar_zoom %}
+        {% include "seller/includes/form_field.html" with field=profile_form.avatar_x %}
+        {% include "seller/includes/form_field.html" with field=profile_form.avatar_y %}
+        <button type="button" class="product-delete-cancel" id="resetAvatarCrop">Сбросить область</button>
+      </div>
+    </div>
+      <div id="coverEditorPanel" hidden data-has-errors="{% if profile_form.cover.errors %}true{% else %}false{% endif %}">
+        {% include "seller/includes/cover.html" with preview=True %}
+        {% include "seller/includes/form_field.html" with field=profile_form.cover %}
+        <p class="field-help">JPG, PNG, WebP или видео MP4/WebM до 30 секунд, до 100 МБ. Видео повторяется; звук включается кнопкой.</p>
+        <p class="errorlist" id="coverPreviewError" role="alert" hidden></p>
+      </div>
+    </section>
+    <hr class="profile-editor-divider">
+    {% for field in profile_form %}
+      {% if field.name != "avatar" and field.name != "avatar_x" and field.name != "avatar_y" and field.name != "avatar_zoom" and field.name != "cover" %}{% include "seller/includes/form_field.html" %}{% endif %}
+    {% endfor %}
+    <p class="field-help">Оставьте ссылку пустой, чтобы убрать кнопку социальной сети.</p>
+    <div class="product-form-actions">
+      <button type="submit" class="seller-primary-button">Сохранить</button>
+      <button type="button" class="product-delete-cancel" id="cancelProfileEdit">Отмена</button>
+    </div>
+  </form>
+</dialog>

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ product.name }} — MarketPlace{% endblock %}
+{% block page_styles %}<link href="{% static 'css/product_detail.css' %}" rel="stylesheet">{% endblock %}
+{% block main_attributes %}class="product-page"{% endblock %}
+
+{% block content %}
+  {% if product.background %}
+  <img class="product-backdrop" src="{{ product.background.url }}" alt="" aria-hidden="true">
+  {% endif %}
+  <div class="product-navigation">
+    <a class="product-home-link" href="{% url 'home' %}" aria-label="На главную" title="На главную">
+      <span aria-hidden="true">←</span>
+    </a>
+  </div>
+  <article class="product-panel" aria-labelledby="product-name">
+    <div class="product-purchase">
+      {% if product.image %}
+      <img class="product-photo" src="{{ product.image.url }}" alt="{{ product.name }}">
+      {% else %}
+      <div class="product-photo product-photo-empty">Фото пока нет</div>
+      {% endif %}
+      <h1 id="product-name">{{ product.name }}</h1>
+      <div class="product-prices">
+        <span class="product-current-price">{{ product.price|floatformat:2 }} ₽</span>
+        {% if product.old_price and product.old_price > product.price %}
+        <del class="product-old-price">{{ product.old_price|floatformat:2 }} ₽</del>
+        {% endif %}
+      </div>
+      <button class="product-buy" type="button" aria-describedby="purchase-note" {% if not product.stock %}disabled{% endif %}>Купить</button>
+      <p class="purchase-note" id="purchase-note">{% if product.stock %}Оформление покупки пока недоступно.{% else %}Нет в наличии.{% endif %}</p>
+    </div>
+    {% include "catalog/includes/product_description.html" %}
+  </article>
+{% endblock %}
