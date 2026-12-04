@@ -24,8 +24,9 @@
         {% endif %}
         <span class="status {% if product.is_active %}delivered{% else %}cancelled{% endif %}">{% if product.is_active %}Активен{% else %}Отключен{% endif %}</span>
       </div>
-      <div class="product-category">{{ product.category.name }}</div>
       <h3 class="product-title">{{ product.name }}</h3>
+      {% include "includes/product_author.html" with author_class="product-category" %}
+      <div class="product-category">{{ product.category.name }}</div>
       <p class="product-description">{{ product.description|truncatechars:100 }}</p>
       <div class="product-bottom"><span class="product-price">{{ product.price|floatformat:2 }} ₽</span></div>
     </a>

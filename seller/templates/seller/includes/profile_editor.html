@@ -1,6 +1,6 @@
 <dialog id="profileEditor" class="profile-editor" aria-labelledby="profileEditorTitle" data-has-errors="{% if profile_form.errors %}true{% else %}false{% endif %}">
   <h2 id="profileEditorTitle">Редактировать профиль</h2>
-  <form method="post" enctype="multipart/form-data" action="{% url 'seller' %}" id="profileEditorForm">
+  <form method="post" enctype="multipart/form-data" action="{% url 'seller' %}{% if section == 'blog' %}?section=blog{% endif %}" id="profileEditorForm">
     {% csrf_token %}
     {{ profile_form.non_field_errors }}
     <section class="profile-media-editor" aria-label="Аватар и обложка">

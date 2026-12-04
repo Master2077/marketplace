@@ -3,7 +3,7 @@
 
 {% block title %}Страница автора — MarketPlace{% endblock %}
 
-{% block page_styles %}<link href="{% static 'css/seller.css' %}" rel="stylesheet">{% endblock %}
+{% block page_styles %}<link href="{% static 'css/seller.css' %}?v=shared-blog-9" rel="stylesheet"><link href="{% static 'css/blog.css' %}" rel="stylesheet">{% endblock %}
 
 {% block content %}
     <div class="topbar">
@@ -95,79 +95,33 @@
       </article>
     </section>
 
-    <!-- Панель фильтров — отдельная горизонтальная зона -->
-    <section class="filters-panel" aria-label="Фильтры товаров">
-      <div class="filters-heading">
-        <button class="reset-filters" id="resetFilters" type="button">Сбросить фильтры</button>
+    {% include "includes/content_tabs.html" with tabs_label="Разделы автора" products_label="Ваши товары" blog_label="Ваш блог" %}
+    <div class="author-panels" id="authorPanels">
+      <div class="author-panel" id="productsPanel" role="tabpanel" aria-labelledby="productsTab"{% if section == 'blog' %} hidden inert{% endif %}>
+        {% include "seller/includes/products_section.html" %}
       </div>
-
-      <div class="filter-row">
-        <div class="filter-field">
-          <label for="categoryFilter">Категория</label>
-          <select class="dark-control" id="categoryFilter">
-            <option value="all">Все категории</option>
-            {% for category in categories %}
-            <option value="{{ category.pk }}">{{ category.name }}</option>
-            {% endfor %}
-          </select>
-        </div>
-
-        <div class="filter-field">
-          <label for="minPrice">Цена от, ₽</label>
-          <input class="dark-control" id="minPrice" type="number" min="0" placeholder="0">
-        </div>
-
-        <div class="filter-field">
-          <label for="maxPrice">Цена до, ₽</label>
-          <input class="dark-control" id="maxPrice" type="number" min="0" placeholder="Без лимита">
-        </div>
-
-        <div class="filter-field">
-          <label for="sortFilter">Сортировка</label>
-          <select class="dark-control" id="sortFilter">
-            <option value="newest">Сначала новинки</option>
-            <option value="cheap">Сначала дешевле</option>
-            <option value="expensive">Сначала дороже</option>
-          </select>
-        </div>
-
-        <div class="filter-field">
-          <label for="productSearch">Поиск по товарам</label>
-          <input class="dark-control" id="productSearch" type="search" placeholder="Название товара...">
-        </div>
+      <div class="author-panel" id="blogPanel" role="tabpanel" aria-labelledby="blogTab"{% if section == 'products' %} hidden inert{% endif %}>
+        {% include "blog/includes/author_posts.html" %}
       </div>
-    </section>
-
-    <!-- Товары из базы данных -->
-    <section aria-labelledby="products-title">
-      <div class="products-heading">
-        <h2 id="products-title">Ваши товары</h2>
-        <span class="products-count" id="productsCount">Всего товаров: {{ products|length }}</span>
-      </div>
-
-      <div class="row row-cols-2 row-cols-lg-3 row-cols-xxl-4 g-3" id="productsGrid">
-        {% for product in products %}
-          {% include "seller/includes/product_card.html" %}
-        {% endfor %}
-      </div>
-
-      <div class="empty-state" id="emptyState">
-        <strong>Товары не найдены</strong>
-        Добавьте товар или измените параметры фильтров.
-      </div>
-    </section>
-<a class="seller-primary-button add-product-button" href="{% url 'seller_product_create' %}">Добавить товар</a>
+    </div>
+<a class="seller-primary-button add-product-button" id="addProductButton" href="{% url 'seller_product_create' %}"{% if section == 'blog' %} hidden{% endif %}>Добавить товар</a>
+<a class="seller-primary-button add-product-button write-post-button" href="{% url 'blog:create' %}">Написать пост</a>
 {% include "seller/includes/delete_dialog.html" %}
+{% include "includes/delete_confirmation.html" with kind="Post" object_name="пост" subject="Пост" %}
 {% include "seller/includes/profile_editor.html" %}
 {% endblock %}
 
 {% block scripts %}
-<script src="{% static 'js/seller_cover.js' %}" defer></script>
+{% include "includes/blog_view_tracking.html" %}
+<script src="{% static 'js/seller_cover.js' %}?v=single-video-1" defer></script>
 <script src="{% static 'js/seller_profile.js' %}" defer></script>
+<script src="{% static 'js/seller_tabs.js' %}" defer></script>
+<script src="{% static 'js/blog_delete.js' %}?v=optional-title-2" defer></script>
+<script src="{% static 'js/blog_text.js' %}" defer></script>
 <script>
     const deleteDialog = document.getElementById("deleteProductDialog");
     const deleteForm = document.getElementById("deleteProductForm");
-    document.querySelectorAll(".product-delete-trigger").forEach((button) => {
+    document.querySelectorAll(".product-delete-trigger:not(.blog-delete-trigger)").forEach((button) => {
       button.addEventListener("click", () => {
         deleteForm.action = button.dataset.deleteUrl;
         document.getElementById("deleteProductName").textContent = button.dataset.productName;
@@ -237,6 +191,8 @@
       applyFilters();
     });
 
+    applyFilters();
+
     // Кнопка подписки меняет только своё отображение в текущем открытии страницы.
     const subscribeButton = document.getElementById("subscribeButton");
     subscribeButton.addEventListener("click", () => {
@@ -252,6 +208,5 @@
       });
     });
 
-    applyFilters();
   </script>
 {% endblock %}

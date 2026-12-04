@@ -3,7 +3,7 @@
 
 {% block title %}Маркетплейс{% endblock %}
 
-{% block page_styles %}<link href="{% static 'css/index.css' %}" rel="stylesheet">{% endblock %}
+{% block page_styles %}<link href="{% static 'css/index.css' %}" rel="stylesheet"><link href="{% static 'css/blog.css' %}" rel="stylesheet">{% endblock %}
 
 {% block content %}
     <div class="topbar">
@@ -46,29 +46,22 @@
       </div>
     </section>
 
-    <section aria-labelledby="products-title">
-      <h2 class="section-title" id="products-title">Товары</h2>
-
-      <div class="row row-cols-2 row-cols-lg-4 g-3">
-        {% for product in products %}
-        <div class="col">
-          <article class="product-card">
-            {% if product.image %}
-            <a href="{% url 'product_info:detail' product.slug %}"><img class="product-image" src="{{ product.image.url }}" alt="{{ product.name }}"></a>
-            {% endif %}
-            <h3 class="product-title"><a class="text-reset text-decoration-none" href="{% url 'product_info:detail' product.slug %}">{{ product.name }}</a></h3>
-            <p class="product-seller">Категория: {{ product.category.name }}</p>
-            <p class="product-seller">{{ product.description|truncatechars:100 }}</p>
-            <div class="product-price">{{ product.price|floatformat:2 }} ₽</div>
-            <button class="btn buy-button">Купить</button>
-          </article>
-        </div>
-        {% empty %}
-        <p>Товаров пока нет.</p>
-        {% endfor %}
+    {% include "includes/content_tabs.html" with tabs_label="Разделы главной" products_label="Товары" blog_label="Блог" %}
+    <div class="author-panels" id="authorPanels">
+      <div class="author-panel" id="productsPanel" role="tabpanel" aria-labelledby="productsTab"{% if section == 'blog' %} hidden inert{% endif %}>
+        {% include "home/includes/products.html" %}
       </div>
-      {% include "includes/pagination.html" %}
-    </section>
+      <div class="author-panel" id="blogPanel" role="tabpanel" aria-labelledby="blogTab"{% if section == 'products' %} hidden inert{% endif %}>
+        <section class="author-blog home-blog-feed" aria-label="Посты авторов">
+          {% for post in blog_posts %}
+            {% include "blog/includes/post_card.html" with show_author=True hide_actions=True %}
+          {% empty %}
+            <p>Опубликованных постов пока нет.</p>
+          {% endfor %}
+          {% include "includes/pagination.html" with page_obj=blog_posts page_numbers=blog_page_numbers query_prefix="section=blog&blog_page=" pagination_label="Страницы блога" %}
+        </section>
+      </div>
+    </div>
 {% endblock %}
 
 {% block extra_content %}
@@ -113,5 +106,8 @@
 {% endblock %}
 
 {% block scripts %}
+{% include "includes/blog_view_tracking.html" %}
 {% include "includes/bootstrap_scripts.html" %}
+<script src="{% static 'js/seller_tabs.js' %}" defer></script>
+<script src="{% static 'js/blog_text.js' %}" defer></script>
 {% endblock %}

@@ -8,7 +8,7 @@
 
 {% block content %}
 <section class="product-form-panel" aria-labelledby="form-title">
-  <h1 id="form-title">Добавить товар</h1>
+  <h1 id="form-title">{% block form_heading %}Добавить товар{% endblock %}</h1>
   <form method="post" enctype="multipart/form-data">
     {% csrf_token %}
     {{ form.non_field_errors }}
@@ -16,8 +16,8 @@
       {% include "seller/includes/form_field.html" %}
     {% endfor %}
     <div class="product-form-actions">
-      <button class="seller-primary-button" type="submit">Добавить товар</button>
-      <a class="seller-cancel" href="{% url 'seller' %}">Отмена</a>
+      <button class="seller-primary-button" type="submit">{% block submit_label %}Добавить товар{% endblock %}</button>
+      <a class="seller-cancel" href="{% block cancel_url %}{% url 'seller' %}{% endblock %}">Отмена</a>
     </div>
   </form>
 </section>

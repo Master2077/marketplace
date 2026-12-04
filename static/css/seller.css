@@ -54,6 +54,8 @@
 .seller-primary-button { display: inline-block; padding: 12px 18px; border: 0; border-radius: 10px; background: var(--accent); color: #fff; font-weight: 600; text-decoration: none; cursor: pointer; }
 .seller-primary-button:hover { background: #c62828; color: #fff; }
 .add-product-button { position: fixed; right: 24px; bottom: 24px; z-index: 20; box-shadow: 0 6px 24px #0006; }
+.write-post-button { display: none; }
+main:has(#blogTab[aria-selected="true"]) .write-post-button { display: inline-block; }
 main:has(.add-product-button) { padding-bottom: 110px; }
 .product-form-panel { max-width: 760px; margin: 0 auto; padding: 28px; border: 1px solid var(--border); border-radius: 14px; background: var(--panel); }
 .product-form-panel h1 { margin-bottom: 24px; font-size: 28px; }

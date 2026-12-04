@@ -52,6 +52,7 @@ INSTALLED_APPS = [
     "user_profile",
     "seller",
     "contacts",
+    "blog.apps.BlogConfig",
 ]
 
 MIDDLEWARE = [

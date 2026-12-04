@@ -1,6 +1,5 @@
-from django.shortcuts import render
+from django.views.generic import TemplateView
 
 
-def orders(request):
-    """Страница «Заказы»."""
-    return render(request, "orders/orders.html")
+class OrdersView(TemplateView):
+    template_name = "orders/orders.html"

@@ -1,0 +1,31 @@
+<article class="blog-post" {% if post.is_published and post.author_id != request.user.pk %}data-view-url="{% url 'blog:count_view' post.pk %}"{% endif %} {% if post.title %}aria-labelledby="blog-post-{{ post.pk }}"{% else %}aria-label="Пост без заголовка"{% endif %}>
+  <div class="blog-post-date">
+    <time datetime="{{ post.created_at|date:'c' }}">{{ post.created_at|date:"d.m.Y H:i" }}</time>
+    {% if show_author %}<span>Автор: {{ post.author.seller_profile.nickname|default:"Не указан" }}</span>{% endif %}
+    <div class="blog-post-actions">
+      {% if not post.is_published %}<span class="status cancelled blog-draft-status">Черновик</span>{% endif %}
+      {% if not hide_actions and not post.is_published and post.author_id == request.user.pk %}
+      <a class="blog-post-edit" href="{% url 'blog:edit' post.pk %}" aria-label="Редактировать пост «{{ post.title }}»" title="Редактировать пост"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+      {% endif %}
+      {% if not hide_actions and post.author_id == request.user.pk %}
+      <details class="product-options blog-post-options">
+        <summary aria-label="Настройки поста «{{ post.title }}»">⋯</summary>
+        <div class="product-options-panel">
+          <button type="button" class="product-delete-trigger blog-delete-trigger" data-delete-url="{% url 'blog:delete' post.pk %}" data-post-name="{{ post.title }}">Удалить пост</button>
+        </div>
+      </details>
+      {% endif %}
+    </div>
+  </div>
+  {% if post.title %}<h2 class="blog-post-title" id="blog-post-{{ post.pk }}">{{ post.title }}</h2>{% endif %}
+  {% if post.preview %}
+  <img class="blog-post-preview" src="{{ post.preview.url }}" alt="Превью записи «{{ post.title }}»" loading="lazy">
+  {% endif %}
+  {% if post.content %}
+  <div class="blog-post-content">
+    <div class="blog-post-text" id="post-text-{{ post.pk }}">{{ post.content }}</div>
+    <button class="blog-text-toggle" type="button" aria-expanded="false" aria-controls="post-text-{{ post.pk }}" hidden>Еще <span aria-hidden="true">↓</span></button>
+  </div>
+  {% endif %}
+  <footer class="blog-post-views">Просмотров: <span data-view-count>{{ post.views_count }}</span></footer>
+</article>

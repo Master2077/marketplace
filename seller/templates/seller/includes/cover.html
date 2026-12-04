@@ -1,7 +1,7 @@
 <div class="cover-media" data-cover-media {% if preview %}id="coverPreview" data-preview="true"{% endif %}>
   {% if profile.cover %}
     {% if profile.cover_kind == "video" %}
-    <video class="cover-blur" src="{{ profile.cover.url }}" muted loop playsinline preload="metadata" aria-hidden="true" tabindex="-1"></video>
+    <canvas class="cover-blur" aria-hidden="true"></canvas>
     <video class="cover-main" src="{{ profile.cover.url }}" muted loop playsinline preload="metadata" {% if not preview %}autoplay{% endif %} aria-label="Видеообложка"></video>
     <div class="cover-controls">
       <button type="button" class="cover-play">Воспроизвести</button>

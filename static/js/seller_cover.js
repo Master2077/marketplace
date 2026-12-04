@@ -14,22 +14,52 @@
 
   function initializeMedia(container) {
     const main = container.querySelector("video.cover-main");
-    const blur = container.querySelector("video.cover-blur");
+    const blur = container.querySelector("canvas.cover-blur");
     if (!main) return;
     const play = container.querySelector(".cover-play");
     const sound = container.querySelector(".cover-sound");
-    blur.muted = true;
-    function synchronize() {
-      if (blur.readyState && Math.abs(blur.currentTime - main.currentTime) > 0.15) blur.currentTime = main.currentTime;
+    // Фон рисует кадры основного видео: второго плеера и перемоток нет.
+    const context = blur.getContext("2d");
+    let frameRequest = null;
+    const videoFrames = typeof main.requestVideoFrameCallback === "function";
+    function drawFrame() {
+      if (!context || main.readyState < 2 || !main.videoWidth) return;
+      const width = Math.min(480, main.videoWidth);
+      const height = Math.max(1, Math.round(width * main.videoHeight / main.videoWidth));
+      if (blur.width !== width || blur.height !== height) {
+        blur.width = width;
+        blur.height = height;
+      }
+      context.drawImage(main, 0, 0, width, height);
+    }
+    function stopFrames() {
+      if (frameRequest === null) return;
+      if (videoFrames) main.cancelVideoFrameCallback(frameRequest);
+      else cancelAnimationFrame(frameRequest);
+      frameRequest = null;
+    }
+    function scheduleFrame() {
+      if (frameRequest !== null || main.paused || main.ended) return;
+      const update = () => {
+        frameRequest = null;
+        drawFrame();
+        scheduleFrame();
+      };
+      frameRequest = videoFrames ? main.requestVideoFrameCallback(update) : requestAnimationFrame(update);
     }
     main.addEventListener("play", () => {
       play.textContent = "Пауза";
-      synchronize();
-      blur.play().catch(() => {});
+      drawFrame();
+      scheduleFrame();
     });
-    main.addEventListener("pause", () => { play.textContent = "Воспроизвести"; blur.pause(); });
-    main.addEventListener("timeupdate", synchronize);
-    main.addEventListener("seeking", synchronize);
+    main.addEventListener("pause", () => {
+      play.textContent = "Воспроизвести";
+      stopFrames();
+      drawFrame();
+    });
+    main.addEventListener("ended", stopFrames);
+    main.addEventListener("loadeddata", drawFrame);
+    main.addEventListener("seeked", () => { drawFrame(); scheduleFrame(); });
     main.addEventListener("volumechange", () => {
       sound.textContent = main.muted ? "Включить звук" : "Выключить звук";
       sound.setAttribute("aria-pressed", String(!main.muted));
@@ -47,8 +77,8 @@
     if (container.dataset.preview !== "true") {
       main.play().then(() => {
         play.textContent = "Пауза";
-        synchronize();
-        blur.play().catch(() => {});
+        drawFrame();
+        scheduleFrame();
       }).catch(() => {});
     }
   }
@@ -97,7 +127,7 @@
     objectUrl = URL.createObjectURL(file);
     const currentUrl = objectUrl;
     preview.replaceChildren();
-    const blur = document.createElement(videoFile ? "video" : "img");
+    const blur = document.createElement(videoFile ? "canvas" : "img");
     const main = document.createElement(videoFile ? "video" : "img");
     blur.className = "cover-blur"; main.className = "cover-main";
     blur.setAttribute("aria-hidden", "true");
@@ -106,7 +136,7 @@
       main.addEventListener("error", () => { if (objectUrl === currentUrl) reportError("Не удалось прочитать изображение."); });
     } else {
       reportError("Дождитесь проверки видео.");
-      [blur, main].forEach((video) => { video.muted = true; video.loop = true; video.playsInline = true; video.preload = "metadata"; });
+      main.muted = true; main.loop = true; main.playsInline = true; main.preload = "metadata";
       main.addEventListener("loadedmetadata", () => {
         if (objectUrl !== currentUrl) return;
         if (!Number.isFinite(main.duration) || main.duration <= 0 || main.duration > 30) {
@@ -124,7 +154,8 @@
       const sound = document.createElement("button"); sound.type = "button"; sound.className = "cover-sound"; sound.textContent = "Включить звук"; sound.setAttribute("aria-pressed", "false");
       controls.append(play, sound); preview.append(controls); initializeMedia(preview);
     }
-    blur.src = currentUrl; main.src = currentUrl;
+    if (!videoFile) blur.src = currentUrl;
+    main.src = currentUrl;
   });
   editor.addEventListener("close", () => {
     preview.querySelectorAll("video").forEach((video) => video.pause());

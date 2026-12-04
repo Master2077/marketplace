@@ -1,12 +1,15 @@
-from django.shortcuts import get_object_or_404, render
 from django.db.models import Q
+from django.views.generic import DetailView
 
 from catalog.models import Product
 
 
-def detail(request, slug):
-    visible = Q(is_active=True)
-    if request.user.is_authenticated:
-        visible |= Q(owner=request.user)
-    product = get_object_or_404(Product.objects.select_related("category").filter(visible), slug=slug)
-    return render(request, "product_info/detail.html", {"product": product})
+class ProductDetailView(DetailView):
+    template_name = "product_info/detail.html"
+    context_object_name = "product"
+
+    def get_queryset(self):
+        visible = Q(is_active=True)
+        if self.request.user.is_authenticated:
+            visible |= Q(owner=self.request.user)
+        return Product.objects.select_related("category").filter(visible)

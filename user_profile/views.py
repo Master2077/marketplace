@@ -1,6 +1,5 @@
-from django.shortcuts import render
+from django.views.generic import TemplateView
 
 
-def profile(request):
-    """Страница «Профиль»."""
-    return render(request, "user_profile/profile.html")
+class ProfileView(TemplateView):
+    template_name = "user_profile/profile.html"
