@@ -10,11 +10,12 @@
   <img class="product-backdrop" src="{{ product.background.url }}" alt="" aria-hidden="true">
   {% endif %}
   <div class="product-navigation">
-    <a class="product-home-link" href="{% url 'home' %}" aria-label="На главную" title="На главную">
+    <a class="product-home-link" data-history-back href="{% url 'home' %}" aria-label="Назад" title="Назад">
       <span aria-hidden="true">←</span>
     </a>
   </div>
   <article class="product-panel" aria-labelledby="product-name">
+    {% include "catalog/includes/product_author.html" %}
     <div class="product-purchase">
       {% if product.image %}
       <img class="product-photo" src="{{ product.image.url }}" alt="{{ product.name }}">
@@ -33,4 +34,8 @@
     </div>
     {% include "catalog/includes/product_description.html" %}
   </article>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{% static 'js/history_back.js' %}" defer></script>
 {% endblock %}

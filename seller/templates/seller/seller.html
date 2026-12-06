@@ -20,7 +20,7 @@
       <div class="profile-cover">
         {% include "seller/includes/cover.html" %}
         {% include "seller/includes/avatar.html" with crop_class="profile-avatar" %}
-        <button class="profile-edit-button" id="editProfile" type="button" aria-label="Редактировать профиль" aria-haspopup="dialog" aria-controls="profileEditor" title="Редактировать профиль"><i class="bi bi-pencil" aria-hidden="true"></i></button>
+        {% if not public_mode %}<button class="profile-edit-button" id="editProfile" type="button" aria-label="Редактировать профиль" aria-haspopup="dialog" aria-controls="profileEditor" title="Редактировать профиль"><i class="bi bi-pencil" aria-hidden="true"></i></button>{% endif %}
       </div>
 
       <div class="profile-heading">
@@ -77,7 +77,7 @@
         <div class="stats-grid">
           <div class="stat-item">
             <span class="stat-label">На площадке с</span>
-            <span class="stat-value">{{ request.user.date_joined|date:"Y" }} года</span>
+            <span class="stat-value">{{ profile.user.date_joined|date:"Y" }} года</span>
           </div>
           <div class="stat-item">
             <span class="stat-label">Товаров</span>
@@ -95,7 +95,11 @@
       </article>
     </section>
 
-    {% include "includes/content_tabs.html" with tabs_label="Разделы автора" products_label="Ваши товары" blog_label="Ваш блог" %}
+    {% if public_mode %}
+      {% include "includes/content_tabs.html" with tabs_label="Разделы автора" products_label="Товары" blog_label="Блог" %}
+    {% else %}
+      {% include "includes/content_tabs.html" with tabs_label="Разделы автора" products_label="Ваши товары" blog_label="Ваш блог" %}
+    {% endif %}
     <div class="author-panels" id="authorPanels">
       <div class="author-panel" id="productsPanel" role="tabpanel" aria-labelledby="productsTab"{% if section == 'blog' %} hidden inert{% endif %}>
         {% include "seller/includes/products_section.html" %}
@@ -104,21 +108,24 @@
         {% include "blog/includes/author_posts.html" %}
       </div>
     </div>
+{% if not public_mode %}
 <a class="seller-primary-button add-product-button" id="addProductButton" href="{% url 'seller_product_create' %}"{% if section == 'blog' %} hidden{% endif %}>Добавить товар</a>
 <a class="seller-primary-button add-product-button write-post-button" href="{% url 'blog:create' %}">Написать пост</a>
 {% include "seller/includes/delete_dialog.html" %}
 {% include "includes/delete_confirmation.html" with kind="Post" object_name="пост" subject="Пост" %}
 {% include "seller/includes/profile_editor.html" %}
+{% endif %}
 {% endblock %}
 
 {% block scripts %}
 {% include "includes/blog_view_tracking.html" %}
-<script src="{% static 'js/seller_cover.js' %}?v=single-video-1" defer></script>
-<script src="{% static 'js/seller_profile.js' %}" defer></script>
+<script src="{% static 'js/seller_cover.js' %}?v=public-cover-2" defer></script>
+{% if not public_mode %}<script src="{% static 'js/seller_profile.js' %}" defer></script>{% endif %}
 <script src="{% static 'js/seller_tabs.js' %}" defer></script>
-<script src="{% static 'js/blog_delete.js' %}?v=optional-title-2" defer></script>
+{% if not public_mode %}<script src="{% static 'js/blog_delete.js' %}?v=optional-title-2" defer></script>{% endif %}
 <script src="{% static 'js/blog_text.js' %}" defer></script>
 <script>
+    {% if not public_mode %}
     const deleteDialog = document.getElementById("deleteProductDialog");
     const deleteForm = document.getElementById("deleteProductForm");
     document.querySelectorAll(".product-delete-trigger:not(.blog-delete-trigger)").forEach((button) => {
@@ -129,6 +136,8 @@
       });
     });
     document.getElementById("cancelProductDelete").addEventListener("click", () => deleteDialog.close());
+
+    {% endif %}
 
     // Фильтрация товаров, загруженных из базы данных.
     const productItems = Array.from(document.querySelectorAll(".product-item"));

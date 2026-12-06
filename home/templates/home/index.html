@@ -3,11 +3,14 @@
 
 {% block title %}Маркетплейс{% endblock %}
 
-{% block page_styles %}<link href="{% static 'css/index.css' %}" rel="stylesheet"><link href="{% static 'css/blog.css' %}" rel="stylesheet">{% endblock %}
+{% block page_styles %}<link href="{% static 'css/index.css' %}" rel="stylesheet"><link href="{% static 'css/blog.css' %}?v=author-10" rel="stylesheet">{% endblock %}
 
 {% block content %}
     <div class="topbar">
-      <input class="search-box" type="search" placeholder="Поиск товаров и продавцов">
+      <form class="home-search" method="get" action="{% url 'home' %}" role="search">
+        <input class="search-box" name="q" value="{{ search_query }}" type="search" placeholder="Поиск товаров и продавцов" aria-label="Поиск товаров и продавцов">
+        <button class="btn search-submit" type="submit">Найти</button>
+      </form>
       <button
         class="btn favorites-toggle"
         type="button"
@@ -23,28 +26,27 @@
       <h1 class="section-title" id="recent-title">Недавние продавцы</h1>
 
       <div class="recent-sellers">
-        <a class="seller" href="#">
-          <img class="seller-avatar" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&q=80" alt="">
-          <span class="seller-name">Анастасия</span>
-        </a>
-        <a class="seller" href="#">
-          <img class="seller-avatar" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=160&q=80" alt="">
-          <span class="seller-name">ГаджетМаркет</span>
-        </a>
-        <a class="seller" href="#">
-          <img class="seller-avatar" src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=160&q=80" alt="">
-          <span class="seller-name">Дом и уют</span>
-        </a>
-        <a class="seller" href="#">
-          <img class="seller-avatar" src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=160&q=80" alt="">
-          <span class="seller-name">Книжная полка</span>
-        </a>
-        <a class="seller" href="#">
-          <img class="seller-avatar" src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=160&q=80" alt="">
-          <span class="seller-name">Стиль рядом</span>
-        </a>
+        {% for author in recent_sellers %}
+          {% include "home/includes/seller_link.html" with author=author profile=author.seller_profile only %}
+        {% empty %}
+          <p>Здесь пока никого нет... Но ты можешь легко исправить это!</p>
+        {% endfor %}
       </div>
     </section>
+
+    {% if search_query %}
+    <section aria-label="Найденные авторы">
+      <h2 class="section-title">Авторы по запросу «{{ search_query }}»</h2>
+      <div class="recent-sellers">
+        {% for profile in found_sellers %}
+          {% include "home/includes/seller_link.html" with author=profile.user profile=profile only %}
+        {% empty %}<p>Авторы не найдены.</p>{% endfor %}
+      </div>
+      <div class="search-reset-row">
+        <a class="search-reset" href="{% url 'home' %}">Сбросить поиск</a>
+      </div>
+    </section>
+    {% endif %}
 
     {% include "includes/content_tabs.html" with tabs_label="Разделы главной" products_label="Товары" blog_label="Блог" %}
     <div class="author-panels" id="authorPanels">
@@ -56,9 +58,9 @@
           {% for post in blog_posts %}
             {% include "blog/includes/post_card.html" with show_author=True hide_actions=True %}
           {% empty %}
-            <p>Опубликованных постов пока нет.</p>
+            <p>{% if search_query %}По вашему запросу посты не найдены.{% else %}Опубликованных постов пока нет.{% endif %}</p>
           {% endfor %}
-          {% include "includes/pagination.html" with page_obj=blog_posts page_numbers=blog_page_numbers query_prefix="section=blog&blog_page=" pagination_label="Страницы блога" %}
+          {% include "includes/pagination.html" with page_obj=blog_posts page_numbers=blog_page_numbers query_prefix=blog_query_prefix pagination_label="Страницы блога" %}
         </section>
       </div>
     </div>

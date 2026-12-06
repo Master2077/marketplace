@@ -1,0 +1,10 @@
+{% if product.owner_id %}
+  <a class="product-author" href="{% url 'author_detail' product.owner_id %}">
+    {% if product.owner.seller_profile %}
+      {% include "seller/includes/avatar.html" with profile=product.owner.seller_profile crop_class="product-author-avatar" only %}
+    {% else %}
+      <span class="product-author-avatar product-author-placeholder" aria-hidden="true">👤</span>
+    {% endif %}
+    <span>{{ product.owner.seller_profile.nickname|default:"Не указан" }}</span>
+  </a>
+{% endif %}

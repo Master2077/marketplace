@@ -44,7 +44,7 @@
     <!-- Товары из базы данных -->
     <section aria-labelledby="products-title">
       <div class="products-heading">
-        <h2 id="products-title" class="visually-hidden">Ваши товары</h2>
+        <h2 id="products-title" class="visually-hidden">{% if public_mode %}Товары{% else %}Ваши товары{% endif %}</h2>
         <span class="products-count" id="productsCount">Всего товаров: {{ products|length }}</span>
       </div>
 
@@ -56,6 +56,6 @@
 
       <div class="empty-state" id="emptyState">
         <strong>Товары не найдены</strong>
-        Добавьте товар или измените параметры фильтров.
+        {% if public_mode %}У автора пока нет подходящих товаров. Измените параметры фильтров.{% else %}Добавьте товар или измените параметры фильтров.{% endif %}
       </div>
     </section>

@@ -1,7 +1,7 @@
 <article class="blog-post" {% if post.is_published and post.author_id != request.user.pk %}data-view-url="{% url 'blog:count_view' post.pk %}"{% endif %} {% if post.title %}aria-labelledby="blog-post-{{ post.pk }}"{% else %}aria-label="Пост без заголовка"{% endif %}>
+  {% if show_author %}{% include "blog/includes/post_author.html" %}{% endif %}
   <div class="blog-post-date">
     <time datetime="{{ post.created_at|date:'c' }}">{{ post.created_at|date:"d.m.Y H:i" }}</time>
-    {% if show_author %}<span>Автор: {{ post.author.seller_profile.nickname|default:"Не указан" }}</span>{% endif %}
     <div class="blog-post-actions">
       {% if not post.is_published %}<span class="status cancelled blog-draft-status">Черновик</span>{% endif %}
       {% if not hide_actions and not post.is_published and post.author_id == request.user.pk %}

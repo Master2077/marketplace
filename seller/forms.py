@@ -1,10 +1,7 @@
-from uuid import uuid4
 from urllib.parse import urlsplit
 
 from django import forms
-from django.utils.text import slugify
 
-from catalog.models import Product
 from .models import SellerProfile, SOCIAL_NETWORKS
 from .cover_validation import validate_cover
 
@@ -50,37 +47,3 @@ class SellerProfileForm(forms.ModelForm):
         if cover and not getattr(cover, "_committed", False):
             self.instance.cover_kind = validate_cover(cover)
         return cover
-
-
-class ProductForm(forms.ModelForm):
-    class Meta:
-        model = Product
-        fields = ["name", "category", "description", "price", "old_price", "stock", "sku", "image", "background", "is_active"]
-        labels = {"image": "Изображение товара", "background": "Фон страницы товара", "is_active": "Отображать товар"}
-        widgets = {
-            "description": forms.Textarea(attrs={"rows": 6}),
-            "image": forms.FileInput(attrs={"accept": "image/*"}),
-            "background": forms.FileInput(attrs={"accept": "image/*"}),
-        }
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.fields["image"].required = True
-        for field in self.fields.values():
-            field.widget.attrs["class"] = "form-checkbox" if isinstance(field.widget, forms.CheckboxInput) else "dark-control"
-
-    def save(self, commit=True):
-        product = super().save(commit=False)
-        if not product.slug:
-            prefix = slugify(product.name)[:220] or "product"
-            product.slug = f"{prefix}-{uuid4().hex}"
-        if commit:
-            product.save()
-            self.save_m2m()
-        return product
-
-
-class ProductVisibilityForm(forms.ModelForm):
-    class Meta:
-        model = Product
-        fields = ["is_active"]

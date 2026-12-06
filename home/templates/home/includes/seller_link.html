@@ -1,0 +1,8 @@
+<a class="seller" href="{% url 'author_detail' author.pk %}">
+  {% if profile %}
+    {% include "seller/includes/avatar.html" with profile=profile crop_class="seller-avatar" only %}
+  {% else %}
+    <span class="seller-avatar" aria-hidden="true">👤</span>
+  {% endif %}
+  <span class="seller-name">{{ profile.nickname|default:"Не указан" }}</span>
+</a>

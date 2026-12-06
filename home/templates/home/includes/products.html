@@ -17,8 +17,8 @@
           </article>
         </div>
         {% empty %}
-        <p>Товаров пока нет.</p>
+        <p>{% if search_query %}По вашему запросу товары не найдены.{% else %}Товаров пока нет.{% endif %}</p>
         {% endfor %}
       </div>
-      {% include "includes/pagination.html" %}
+      {% include "includes/pagination.html" with query_prefix=product_query_prefix %}
     </section>

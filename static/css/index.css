@@ -17,6 +17,17 @@ main {
 }
 
 
+.home-search { display: flex; flex: 1; gap: 12px; min-width: 0; }
+.search-reset-row { display: flex; justify-content: center; margin: 24px 0; }
+.search-reset { display: inline-block; padding: 10px 24px; border-radius: 8px; background: var(--red, #e53935); color: #fff; font-weight: 700; text-decoration: none; }
+.search-reset:hover { color: #fff; filter: brightness(1.1); }
+.search-reset:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; }
+.home-search .search-box { flex: 1; min-width: 0; }
+.home-search .search-submit { transition: background-color .15s, border-color .15s, color .15s; }
+.home-search .search-box:not(:placeholder-shown) + .search-submit { background-color: var(--red, #e53935); border-color: var(--red, #e53935); color: #fff; }
+.seller .avatar-crop { display: block; overflow: hidden; }
+.seller .avatar-crop-image { width: 100%; height: 100%; object-fit: cover; object-position: var(--avatar-x, 50%) var(--avatar-y, 50%); transform: scale(var(--avatar-zoom, 1)); transform-origin: var(--avatar-x, 50%) var(--avatar-y, 50%); }
+
 .topbar {
   display: flex;
   align-items: center;

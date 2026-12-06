@@ -1,0 +1,8 @@
+<a class="blog-author" href="{% url 'author_detail' post.author_id %}?section=blog">
+  {% if post.author.seller_profile %}
+    {% include "seller/includes/avatar.html" with profile=post.author.seller_profile crop_class="blog-author-avatar" only %}
+  {% else %}
+    <span class="blog-author-avatar blog-author-placeholder" aria-hidden="true">👤</span>
+  {% endif %}
+  <span class="blog-author-nickname">{{ post.author.seller_profile.nickname|default:"Не указан" }}</span>
+</a>

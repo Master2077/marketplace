@@ -1,17 +1,4 @@
 (() => {
-  const editor = document.getElementById("profileEditor");
-  const form = document.getElementById("profileEditorForm");
-  const avatarPanel = document.getElementById("avatarEditorPanel");
-  const coverPanel = document.getElementById("coverEditorPanel");
-  const previous = document.getElementById("previousProfileMedia");
-  const next = document.getElementById("nextProfileMedia");
-  const title = document.getElementById("profileMediaTitle");
-  const input = form.elements.namedItem("profile-cover");
-  const preview = document.getElementById("coverPreview");
-  const error = document.getElementById("coverPreviewError");
-  const savedContent = preview.innerHTML;
-  let objectUrl = null;
-
   function initializeMedia(container) {
     const main = container.querySelector("video.cover-main");
     const blur = container.querySelector("canvas.cover-blur");
@@ -82,6 +69,22 @@
       }).catch(() => {});
     }
   }
+
+  document.querySelectorAll("[data-cover-media]").forEach(initializeMedia);
+  if (!document.getElementById("profileEditor")) return;
+
+  const editor = document.getElementById("profileEditor");
+  const form = document.getElementById("profileEditorForm");
+  const avatarPanel = document.getElementById("avatarEditorPanel");
+  const coverPanel = document.getElementById("coverEditorPanel");
+  const previous = document.getElementById("previousProfileMedia");
+  const next = document.getElementById("nextProfileMedia");
+  const title = document.getElementById("profileMediaTitle");
+  const input = form.elements.namedItem("profile-cover");
+  const preview = document.getElementById("coverPreview");
+  const error = document.getElementById("coverPreviewError");
+  const savedContent = preview.innerHTML;
+  let objectUrl = null;
 
   function showPanel(cover) {
     avatarPanel.hidden = cover;
@@ -166,6 +169,5 @@
     initializeMedia(preview);
     showPanel(false);
   });
-  document.querySelectorAll("[data-cover-media]").forEach(initializeMedia);
   if (coverPanel.dataset.hasErrors === "true") showPanel(true);
 })();

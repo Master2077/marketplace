@@ -22,4 +22,4 @@ class ProductDetailView(DetailView):
         visible = Q(is_active=True)
         if self.request.user.is_authenticated:
             visible |= Q(owner=self.request.user)
-        return Product.objects.select_related("category").filter(visible)
+        return Product.objects.select_related("category", "owner__seller_profile").filter(visible)

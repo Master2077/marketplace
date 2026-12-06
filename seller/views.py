@@ -1,19 +1,51 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth import get_user_model
+from uuid import uuid4
 from django.http import HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
 from django.utils.functional import cached_property
 from django.views import View
-from django.views.generic import CreateView, FormView
+from django.views.generic import CreateView, FormView, DetailView
 
 from catalog.models import Category, Product
 from blog.models import BlogPost
-from .forms import ProductForm, ProductVisibilityForm, SellerProfileForm
+from catalog.forms import ProductForm, ProductVisibilityForm
+from .forms import SellerProfileForm
 from .models import SellerProfile
+from .recent import remember_seller
 
 
 class SellerAccessMixin(LoginRequiredMixin):
     login_url = "seller_login"
+
+
+class AuthorDetailView(DetailView):
+    template_name = "seller/seller.html"
+    context_object_name = "author"
+
+    def get(self, request, *args, **kwargs):
+        response = super().get(request, *args, **kwargs)
+        remember_seller(request.session, self.object.pk)
+        return response
+
+    def get_queryset(self):
+        return get_user_model().objects.filter(is_active=True).select_related("seller_profile")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        if not self.request.user.is_authenticated and not self.request.session.get("blog_viewer_id"):
+            self.request.session["blog_viewer_id"] = uuid4().hex
+        context["profile"] = getattr(self.object, "seller_profile", None) or SellerProfile(
+            user=self.object, display_name="Автор", nickname="Не указан",
+        )
+        context["products"] = Product.objects.filter(owner=self.object, is_active=True).select_related("category", "owner__seller_profile").order_by("-created_at", "-pk")
+        context["blog_posts"] = BlogPost.objects.filter(author=self.object, is_published=True)
+        context["section"] = "blog" if self.request.GET.get("section") == "blog" else "products"
+        context["public_mode"] = True
+        context["hide_actions"] = True
+        context["categories"] = Category.objects.all()
+        return context
 
 
 class SellerView(SellerAccessMixin, FormView):
