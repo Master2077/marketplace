@@ -1,7 +1,7 @@
 from django import forms
 from common.forms import UploadImageField, IMAGE_ACCEPT
 
-from .models import BlogPost
+from .models import BlogPost, Comment
 
 
 class BlogPostForm(forms.ModelForm):
@@ -24,3 +24,17 @@ class BlogPostForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         for field in self.fields.values():
             field.widget.attrs["class"] = "form-checkbox" if isinstance(field.widget, forms.CheckboxInput) else "dark-control"
+
+
+class CommentForm(forms.ModelForm):
+    class Meta:
+        model = Comment
+        fields = ["content"]
+        widgets = {"content": forms.Textarea(attrs={"rows": 3, "maxlength": 1000, "placeholder": "Напишите комментарий", "class": "comment-input"})}
+        error_messages = {"content": {"required": "Напишите комментарий.", "max_length": "Комментарий должен содержать не более 1000 символов."}}
+
+    def clean_content(self):
+        text = self.cleaned_data["content"].strip()
+        if not text:
+            raise forms.ValidationError("Напишите комментарий.")
+        return text

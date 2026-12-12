@@ -1,197 +1,45 @@
 {% extends "base.html" %}
 {% load static %}
-
 {% block title %}Каталог продавцов{% endblock %}
-
-{% block page_styles %}<link href="{% static 'css/catalog.css' %}" rel="stylesheet">{% endblock %}
-
-{% block page_header %}
-    <div class="topbar">
-      <input
-        class="search-box"
-        type="search"
-        placeholder="Поиск продавцов и товаров"
-        aria-label="Поиск продавцов и товаров"
-      >
-    </div>
-
-    {% include "includes/page_header.html" with heading="Каталог продавцов" description="Откройте магазины известных продавцов и выберите то, что вам нравится." description_class="page-description" header_class="" only %}
+{% block page_styles %}
+<link href="{% static 'css/recent_sellers.css' %}" rel="stylesheet">
+<link href="{% static 'css/catalog.css' %}?v=search-button-2" rel="stylesheet">
 {% endblock %}
-
 {% block content %}
+<form class="topbar" method="get" action="{% url 'catalog' %}" role="search">
+  <input class="search-box" name="q" value="{{ search_query }}" type="search" placeholder="Поиск контента" aria-label="Поиск контента">
+  <input type="hidden" name="category" value="{{ selected_category }}">
+  <input type="hidden" name="sort" value="{{ sort }}">
+  <button class="btn search-submit" type="submit">Найти</button>
+</form>
+{% include "includes/recent_sellers.html" %}
+<div class="catalog-filters">
+<nav class="category-list" aria-label="Категории продавцов">
+  <a class="category-chip{% if not selected_category %} active{% endif %}" href="?{{ all_sellers_query }}">Все продавцы</a>
+  {% for category in category_links %}
+  <a class="category-chip{% if category.active %} active{% endif %}" href="?{{ category.query }}">{{ category.name }}</a>
+  {% endfor %}
+</nav>
+    <form class="catalog-sort" method="get" action="{% url 'catalog' %}">
+      <input type="hidden" name="q" value="{{ search_query }}">
+      <input type="hidden" name="category" value="{{ selected_category }}">
+      <select class="sort-select" name="sort" aria-label="Сортировка продавцов" onchange="this.form.requestSubmit()">
+        <option value="popular"{% if sort == 'popular' %} selected{% endif %}>Сначала популярные</option>
+        <option value="new"{% if sort == 'new' %} selected{% endif %}>Новые</option>
+      </select>
+      <noscript><button type="submit">Применить</button></noscript>
+    </form>
+</div>
+<section aria-labelledby="sellers-title">
+  <div class="section-heading">
+    <h2 id="sellers-title">Наши продавцы</h2>
 
-    <nav class="category-list" aria-label="Категории продавцов">
-      <a class="category-chip active" href="#">Все продавцы</a>
-      <a class="category-chip" href="#">Одежда</a>
-      <a class="category-chip" href="#">Развлечения</a>
-      <a class="category-chip" href="#">Электроника</a>
-      <a class="category-chip" href="#">Дом и интерьер</a>
-      <a class="category-chip" href="#">Красота</a>
-      <a class="category-chip" href="#">Книги</a>
-      <a class="category-chip" href="#">Спорт</a>
-    </nav>
-
-    <section aria-labelledby="popular-sellers-title">
-      <div class="section-heading">
-        <div>
-          <h2 id="popular-sellers-title">Популярные продавцы</h2>
-          <span class="seller-count">Выбирайте магазин по интересам и категориям</span>
-        </div>
-
-        <div class="seller-toolbar">
-          <select class="form-select form-select-sm sort-select" aria-label="Сортировка продавцов">
-            <option>Сначала популярные</option>
-            <option>Сначала с высоким рейтингом</option>
-            <option>Недавно добавлены</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="row row-cols-2 row-cols-lg-3 row-cols-xxl-4 g-3">
-        <div class="col">
-          <a class="seller-card" href="#">
-            <img
-              src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=600&q=80"
-              alt=""
-            >
-            <div class="seller-info">
-              <div class="seller-name">ГаджетМаркет</div>
-              <div class="seller-description">Техника и аксессуары</div>
-              <div class="seller-meta">
-                <span>★ 4,9 · 128 товаров</span>
-                <span class="verified">✓ Проверен</span>
-              </div>
-            </div>
-          </a>
-        </div>
-
-        <div class="col">
-          <a class="seller-card" href="#">
-            <img
-              src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=600&q=80"
-              alt=""
-            >
-            <div class="seller-info">
-              <div class="seller-name">Стиль рядом</div>
-              <div class="seller-description">Одежда и аксессуары</div>
-              <div class="seller-meta">
-                <span>★ 4,8 · 86 товаров</span>
-                <span class="verified">✓ Проверен</span>
-              </div>
-            </div>
-          </a>
-        </div>
-
-        <div class="col">
-          <a class="seller-card" href="#">
-            <img
-              src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=600&q=80"
-              alt=""
-            >
-            <div class="seller-info">
-              <div class="seller-name">Дом и уют</div>
-              <div class="seller-description">Мебель и декор для дома</div>
-              <div class="seller-meta">
-                <span>★ 4,9 · 214 товаров</span>
-                <span class="verified">✓ Проверен</span>
-              </div>
-            </div>
-          </a>
-        </div>
-
-        <div class="col">
-          <a class="seller-card" href="#">
-            <img
-              src="https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=600&q=80"
-              alt=""
-            >
-            <div class="seller-info">
-              <div class="seller-name">Книжная полка</div>
-              <div class="seller-description">Книги для разных интересов</div>
-              <div class="seller-meta">
-                <span>★ 4,7 · 342 товара</span>
-                <span class="verified">✓ Проверен</span>
-              </div>
-            </div>
-          </a>
-        </div>
-
-        <div class="col">
-          <a class="seller-card" href="#">
-            <img
-              src="https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=600&q=80"
-              alt=""
-            >
-            <div class="seller-info">
-              <div class="seller-name">Красота каждый день</div>
-              <div class="seller-description">Уход и косметика</div>
-              <div class="seller-meta">
-                <span>★ 4,8 · 97 товаров</span>
-                <span class="verified">✓ Проверен</span>
-              </div>
-            </div>
-          </a>
-        </div>
-
-        <div class="col">
-          <a class="seller-card" href="#">
-            <img
-              src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=600&q=80"
-              alt=""
-            >
-            <div class="seller-info">
-              <div class="seller-name">СпортЛайн</div>
-              <div class="seller-description">Одежда и товары для спорта</div>
-              <div class="seller-meta">
-                <span>★ 4,6 · 155 товаров</span>
-                <span class="verified">✓ Проверен</span>
-              </div>
-            </div>
-          </a>
-        </div>
-
-        <div class="col">
-          <a class="seller-card" href="#">
-            <img
-              src="https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=600&q=80"
-              alt=""
-            >
-            <div class="seller-info">
-              <div class="seller-name">АромаДом</div>
-              <div class="seller-description">Ароматы для дома и себя</div>
-              <div class="seller-meta">
-                <span>★ 4,9 · 63 товара</span>
-                <span class="verified">✓ Проверен</span>
-              </div>
-            </div>
-          </a>
-        </div>
-
-        <div class="col">
-          <a class="seller-card" href="#">
-            <img
-              src="https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=600&q=80"
-              alt=""
-            >
-            <div class="seller-info">
-              <div class="seller-name">Городской гардероб</div>
-              <div class="seller-description">Повседневная одежда</div>
-              <div class="seller-meta">
-                <span>★ 4,7 · 118 товаров</span>
-                <span class="verified">✓ Проверен</span>
-              </div>
-            </div>
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <section class="more-section">
-      <h2>Не нашли нужный магазин?</h2>
-      <p>Попробуйте поискать продавца по названию или выбрать интересующую категорию.</p>
-    </section>
-{% endblock %}
-
-{% block scripts %}
-{% include "includes/bootstrap_scripts.html" %}
+  </div>
+  <div class="catalog-sellers">
+    {% for author in sellers %}
+      {% include "catalog/includes/seller_card.html" %}
+    {% empty %}<p>Продавцы не найдены.</p>{% endfor %}
+  </div>
+  {% include "includes/pagination.html" with pagination_label="Страницы авторов" %}
+</section>
 {% endblock %}

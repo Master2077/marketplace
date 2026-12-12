@@ -1,7 +1,8 @@
+from blog.queries import posts_with_activity
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth import get_user_model
 from uuid import uuid4
-from django.http import HttpResponseBadRequest
+from django.http import HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
 from django.utils.functional import cached_property
@@ -12,12 +13,14 @@ from catalog.models import Category, Product
 from blog.models import BlogPost
 from catalog.forms import ProductForm, ProductVisibilityForm
 from .forms import SellerProfileForm
+from user_profile.access import AuthorRequiredMixin
+from user_profile.views import LoginView as SellerLoginView
 from .models import SellerProfile
 from .recent import remember_seller
 
 
-class SellerAccessMixin(LoginRequiredMixin):
-    login_url = "seller_login"
+class SellerAccessMixin(AuthorRequiredMixin):
+    pass
 
 
 class AuthorDetailView(DetailView):
@@ -26,21 +29,21 @@ class AuthorDetailView(DetailView):
 
     def get(self, request, *args, **kwargs):
         response = super().get(request, *args, **kwargs)
-        remember_seller(request.session, self.object.pk)
+        remember_seller(request, self.object.pk)
         return response
 
     def get_queryset(self):
-        return get_user_model().objects.filter(is_active=True).select_related("seller_profile")
+        return get_user_model().objects.filter(is_active=True, is_author=True).select_related("seller_profile", "profile")
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         if not self.request.user.is_authenticated and not self.request.session.get("blog_viewer_id"):
             self.request.session["blog_viewer_id"] = uuid4().hex
         context["profile"] = getattr(self.object, "seller_profile", None) or SellerProfile(
-            user=self.object, display_name="Автор", nickname="Не указан",
+            user=self.object,
         )
-        context["products"] = Product.objects.filter(owner=self.object, is_active=True).select_related("category", "owner__seller_profile").order_by("-created_at", "-pk")
-        context["blog_posts"] = BlogPost.objects.filter(author=self.object, is_published=True)
+        context["products"] = Product.objects.filter(owner=self.object, is_active=True).select_related("category", "owner__seller_profile", "owner__profile").order_by("-created_at", "-pk")
+        context["blog_posts"] = posts_with_activity(BlogPost.objects.filter(author=self.object, is_published=True), self.request.user)
         context["section"] = "blog" if self.request.GET.get("section") == "blog" else "products"
         context["public_mode"] = True
         context["hide_actions"] = True
@@ -68,8 +71,6 @@ class SellerView(SellerAccessMixin, FormView):
         if profile is None:
             profile = SellerProfile(
                 user=self.request.user,
-                display_name=self.request.user.get_full_name() or self.request.user.username,
-                nickname=self.request.user.username,
             )
         return profile
 
@@ -81,13 +82,13 @@ class SellerView(SellerAccessMixin, FormView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context.update(
-            products=Product.objects.filter(owner=self.request.user).select_related("category", "owner__seller_profile").order_by("-created_at", "-pk"),
+            products=Product.objects.filter(owner=self.request.user).select_related("category", "owner__seller_profile", "owner__profile").order_by("-created_at", "-pk"),
             categories=Category.objects.all(),
             profile=self.profile,
             profile_form=context["form"],
             section=self.section,
         )
-        context["blog_posts"] = BlogPost.objects.filter(author=self.request.user)
+        context["blog_posts"] = posts_with_activity(BlogPost.objects.filter(author=self.request.user), self.request.user)
         return context
 
     def form_valid(self, form):

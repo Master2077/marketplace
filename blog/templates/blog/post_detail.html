@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ post.title }} — MarketPlace{% endblock %}
+{% block page_styles %}
+<link href="{% static 'css/index.css' %}" rel="stylesheet">
+<link href="{% static 'css/blog.css' %}?v=replies-3" rel="stylesheet">
+{% endblock %}
+{% block content %}
+<div class="post-detail-page">
+  <a class="post-back" href="{% url 'home' %}?section=blog" data-post-back aria-label="Назад">← Назад</a>
+  {% include "blog/includes/post_card.html" with show_author=True %}
+  <section class="post-comments" id="comments" aria-labelledby="comments-title">
+    <h2 id="comments-title">Комментарии</h2>
+    {% if request.user.is_authenticated %}
+    <form method="post" action="{% url 'blog:detail' post.pk %}" class="comment-create-form">
+      {% csrf_token %}
+      {{ comment_form.non_field_errors }}
+      <label for="{{ comment_form.content.id_for_label }}">Ваш комментарий</label>
+      {{ comment_form.content }}
+      {{ comment_form.content.errors }}
+      <div class="comment-create-actions"><span>Не более 1000 символов</span><button type="submit">Отправить</button></div>
+    </form>
+    {% else %}<p><a href="{% url 'login' %}?next={{ request.path|urlencode }}">Войдите</a>, чтобы написать комментарий.</p>{% endif %}
+    <div class="comments-list">
+      {% for comment in comments %}
+        {% include "blog/includes/comment_thread.html" %}
+      {% empty %}<p data-comments-empty>Комментариев пока нет. Будьте первым!</p>{% endfor %}
+    </div>
+    {% include "includes/pagination.html" with pagination_label="Страницы комментариев" %}
+  </section>
+</div>
+<dialog id="commentDeleteDialog" class="favorite-dialog" aria-labelledby="commentDeleteTitle">
+  <h2 id="commentDeleteTitle">Удалить комментарий?</h2>
+  <p>Текст будет удалён. Отменить это действие нельзя. Ответы других пользователей сохранятся.</p>
+  <div class="favorite-dialog-actions">
+    <button type="button" data-comment-delete-cancel autofocus>Отмена</button>
+    <button type="button" data-comment-delete-confirm data-favorite-confirm>Удалить</button>
+  </div>
+</dialog>
+<dialog id="commentActionsDialog" class="favorite-dialog" aria-labelledby="commentActionsTitle">
+  <h2 id="commentActionsTitle">Комментарий</h2>
+  <div class="comment-menu-actions">
+    {% if request.user.is_authenticated %}<button type="button" data-comment-reply>Ответить</button>{% else %}<a href="{% url 'login' %}?next={{ request.path|urlencode }}">Войти, чтобы ответить</a>{% endif %}
+    <button type="button" class="comment-delete-action" data-comment-delete hidden>Удалить</button>
+    <button type="button" data-comment-menu-close>Отмена</button>
+  </div>
+</dialog>
+{% if request.user.is_authenticated %}
+<template id="replyComposerTemplate">
+  <form class="comment-reply-form comment-card comment-reply" method="post">
+    {% csrf_token %}
+    {% include "includes/avatar.html" with profile=request.user.profile crop_class="comment-avatar" only %}
+    <div class="reply-composer-body">
+      <div><strong>{{ request.user.profile.nickname }}:</strong> <span class="comment-recipient" data-reply-recipient></span></div>
+      <label class="visually-hidden" for="replyText">Текст ответа</label>
+      <textarea id="replyText" name="content" required maxlength="1000" rows="2" class="comment-input" placeholder="Ваш ответ"></textarea>
+      <p class="reply-error" role="alert" hidden></p>
+      <div class="comment-create-actions"><button type="button" data-reply-cancel>Отмена</button><button type="submit">Ответить</button></div>
+    </div>
+  </form>
+</template>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+{% include "includes/blog_view_tracking.html" %}
+<script src="{% static 'js/post_discussion.js' %}?v=delete-confirm-2" defer></script>
+{% endblock %}

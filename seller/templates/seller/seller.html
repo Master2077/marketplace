@@ -1,20 +1,16 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static subscription_tags %}
 
 {% block title %}Страница автора — MarketPlace{% endblock %}
 
-{% block page_styles %}<link href="{% static 'css/seller.css' %}?v=shared-blog-9" rel="stylesheet"><link href="{% static 'css/blog.css' %}" rel="stylesheet">{% endblock %}
+{% block page_styles %}<link href="{% static 'css/profile_editor.css' %}" rel="stylesheet"><link href="{% static 'css/seller.css' %}?v=shared-description-11" rel="stylesheet"><link href="{% static 'css/blog.css' %}?v=replies-3" rel="stylesheet">{% endblock %}
 
 {% block content %}
     <div class="topbar">
-      <input
-        class="search-box"
-        type="search"
-        placeholder="Поиск товаров и продавцов"
-        aria-label="Поиск товаров и продавцов"
-      >
+      <input class="search-box" id="authorSearch" type="search"
+             placeholder="Поиск контента"
+             aria-label="Поиск контента">
     </div>
-
     <!-- Обложка профиля и аватарка -->
     <section aria-label="Профиль блогера">
       <div class="profile-cover">
@@ -32,9 +28,7 @@
         {% if profile.description %}<p class="profile-description">{{ profile.description|linebreaksbr }}</p>{% endif %}
 
         <div class="profile-actions">
-          <button class="btn subscribe-button" id="subscribeButton" type="button">
-            + Подписаться
-          </button>
+          {% subscription_button profile.user %}
         </div>
 
         {% include "seller/includes/social_links.html" %}
@@ -89,7 +83,7 @@
           </div>
           <div class="stat-item">
             <span class="stat-label">Подписчиков</span>
-            <span class="stat-value">18,6 тыс.</span>
+            <span class="stat-value" data-subscriber-count>{% subscriber_count profile.user %}</span>
           </div>
         </div>
       </article>
@@ -118,8 +112,10 @@
 {% endblock %}
 
 {% block scripts %}
+{% include "subscriptions/includes/unsubscribe_dialog.html" %}
+<script src="{% static 'js/subscriptions.js' %}?v=confirm-2" defer></script>
 {% include "includes/blog_view_tracking.html" %}
-<script src="{% static 'js/seller_cover.js' %}?v=public-cover-2" defer></script>
+<script src="{% static 'js/seller_cover.js' %}?v=cover-formats-6" defer></script>
 {% if not public_mode %}<script src="{% static 'js/seller_profile.js' %}" defer></script>{% endif %}
 <script src="{% static 'js/seller_tabs.js' %}" defer></script>
 {% if not public_mode %}<script src="{% static 'js/blog_delete.js' %}?v=optional-title-2" defer></script>{% endif %}
@@ -146,6 +142,11 @@
     const maxPrice = document.getElementById("maxPrice");
     const sortFilter = document.getElementById("sortFilter");
     const productSearch = document.getElementById("productSearch");
+    const authorSearch = document.getElementById("authorSearch");
+    const productsTab = document.getElementById("productsTab");
+    const blogTab = document.getElementById("blogTab");
+    const blogItems = Array.from(document.querySelectorAll("#blogPanel .blog-post-unit"));
+    const blogSearchEmpty = document.getElementById("blogSearchEmpty");
     const productsGrid = document.getElementById("productsGrid");
     const productsCount = document.getElementById("productsCount");
     const emptyState = document.getElementById("emptyState");
@@ -161,7 +162,7 @@
       productItems.forEach((item) => {
         const itemCategory = item.dataset.category;
         const price = Number(item.dataset.price);
-        const title = item.querySelector(".product-title").textContent.toLowerCase();
+        const title = item.dataset.searchText.toLowerCase();
 
         const matchesCategory = category === "all" || category === itemCategory;
         const matchesPrice = price >= min && price <= max;
@@ -191,24 +192,46 @@
       control.addEventListener("change", applyFilters);
     });
 
+    function searchActiveSection() {
+      const inProducts = productsTab.getAttribute("aria-selected") === "true";
+      authorSearch.placeholder = "Поиск контента";
+      if (inProducts) {
+        productSearch.value = authorSearch.value;
+        applyFilters();
+      } else {
+        const query = authorSearch.value.trim().toLowerCase();
+        let visible = 0;
+        blogItems.forEach((post) => {
+          const title = post.querySelector(".blog-post-title")?.textContent || "";
+          const content = post.querySelector(".blog-post-text")?.textContent || "";
+          const matches = `${title}\n${content}`.toLowerCase().includes(query);
+          post.style.display = matches ? "" : "none";
+          if (matches) visible += 1;
+        });
+        blogSearchEmpty.hidden = !query || visible > 0 || blogItems.length === 0;
+      }
+    }
+    authorSearch.addEventListener("input", searchActiveSection);
+    productSearch.addEventListener("input", () => {
+      if (productsTab.getAttribute("aria-selected") === "true") authorSearch.value = productSearch.value;
+    });
+    const searchTabObserver = new MutationObserver(searchActiveSection);
+    [productsTab, blogTab].forEach(tab => searchTabObserver.observe(tab, {attributes: true, attributeFilter: ["aria-selected"]}));
+
     document.getElementById("resetFilters").addEventListener("click", () => {
       categoryFilter.value = "all";
       minPrice.value = "";
       maxPrice.value = "";
       sortFilter.value = "newest";
       productSearch.value = "";
+      authorSearch.value = "";
       applyFilters();
     });
 
     applyFilters();
+    searchActiveSection();
 
     // Кнопка подписки меняет только своё отображение в текущем открытии страницы.
-    const subscribeButton = document.getElementById("subscribeButton");
-    subscribeButton.addEventListener("click", () => {
-      const isFollowing = subscribeButton.classList.toggle("is-following");
-      subscribeButton.textContent = isFollowing ? "✓ Вы подписаны" : "+ Подписаться";
-    });
-
     // Демонстрационная кнопка избранного: без сохранения на сервере.
     document.querySelectorAll(".product-favorite").forEach((button) => {
       button.addEventListener("click", () => {

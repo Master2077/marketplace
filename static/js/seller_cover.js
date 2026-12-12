@@ -1,18 +1,22 @@
 (() => {
+  const initializedVideos = new WeakSet();
   function initializeMedia(container) {
     const main = container.querySelector("video.cover-main");
     const blur = container.querySelector("canvas.cover-blur");
-    if (!main) return;
+    if (!main || initializedVideos.has(main)) return;
+    initializedVideos.add(main);
     const play = container.querySelector(".cover-play");
     const sound = container.querySelector(".cover-sound");
     // Фон рисует кадры основного видео: второго плеера и перемоток нет.
     const context = blur.getContext("2d");
     let frameRequest = null;
+    let lastFrameTime = -Infinity;
     const videoFrames = typeof main.requestVideoFrameCallback === "function";
     function drawFrame() {
       if (!context || main.readyState < 2 || !main.videoWidth) return;
-      const width = Math.min(480, main.videoWidth);
-      const height = Math.max(1, Math.round(width * main.videoHeight / main.videoWidth));
+      const scale = Math.min(1, 480 / Math.max(main.videoWidth, main.videoHeight));
+      const width = Math.max(1, Math.round(main.videoWidth * scale));
+      const height = Math.max(1, Math.round(main.videoHeight * scale));
       if (blur.width !== width || blur.height !== height) {
         blur.width = width;
         blur.height = height;
@@ -20,6 +24,7 @@
       context.drawImage(main, 0, 0, width, height);
     }
     function stopFrames() {
+      lastFrameTime = -Infinity;
       if (frameRequest === null) return;
       if (videoFrames) main.cancelVideoFrameCallback(frameRequest);
       else cancelAnimationFrame(frameRequest);
@@ -27,9 +32,13 @@
     }
     function scheduleFrame() {
       if (frameRequest !== null || main.paused || main.ended) return;
-      const update = () => {
+      const update = (now) => {
         frameRequest = null;
-        drawFrame();
+        // Размытый фон не требует частоты исходного видео (например, 60 FPS).
+        if (now - lastFrameTime >= 1000 / 30 - 1) {
+          drawFrame();
+          lastFrameTime = now;
+        }
         scheduleFrame();
       };
       frameRequest = videoFrames ? main.requestVideoFrameCallback(update) : requestAnimationFrame(update);
@@ -62,6 +71,25 @@
       if (enable) main.play().catch(() => { main.muted = true; });
     });
     if (container.dataset.preview !== "true") {
+      // При возврате из истории браузер может восстановить приостановленный плеер.
+      // Перезапускаем только основную обложку, не закрытый предпросмотр редактора.
+      window.addEventListener("pagehide", () => {
+        stopFrames();
+        main.pause();
+      });
+      window.addEventListener("pageshow", (event) => {
+        if (!event.persisted) return;
+        stopFrames();
+        main.pause();
+        main.currentTime = 0;
+        main.play().then(() => {
+          play.textContent = "Пауза";
+          drawFrame();
+          scheduleFrame();
+        }).catch(() => {
+          play.textContent = "Воспроизвести";
+        });
+      });
       main.play().then(() => {
         play.textContent = "Пауза";
         drawFrame();

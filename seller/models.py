@@ -29,25 +29,44 @@ def cover_upload_path(instance, filename):
 
 class SellerProfile(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="seller_profile")
-    display_name = models.CharField("Имя", max_length=150)
-    nickname = models.CharField("Никнейм", max_length=150)
-    description = models.TextField("О себе", blank=True)
-    avatar = models.ImageField("Аватар", upload_to=avatar_upload_path, max_length=500, blank=True)
     cover = models.FileField("Обложка", upload_to=cover_upload_path, max_length=500, blank=True)
     cover_kind = models.CharField(max_length=5, choices=[("image", "Изображение"), ("video", "Видео")], blank=True, editable=False)
-    avatar_x = models.FloatField("По горизонтали", default=50, validators=[MinValueValidator(0), MaxValueValidator(100)])
-    avatar_y = models.FloatField("По вертикали", default=50, validators=[MinValueValidator(0), MaxValueValidator(100)])
-    avatar_zoom = models.FloatField("Масштаб", default=1, validators=[MinValueValidator(1), MaxValueValidator(3)])
     youtube = models.URLField("YouTube", blank=True)
     telegram = models.URLField("Telegram", blank=True)
     twitch = models.URLField("Twitch", blank=True)
     vk = models.URLField("VK", blank=True)
 
     @property
+    def description(self):
+        return self.user.profile.description
+
+    @property
+    def display_name(self):
+        return self.user.profile.display_name
+
+    @property
+    def nickname(self):
+        return self.user.profile.nickname
+
+    @property
+    def avatar(self):
+        return self.user.profile.avatar
+
+    @property
+    def avatar_x(self):
+        return self.user.profile.avatar_x
+
+    @property
+    def avatar_y(self):
+        return self.user.profile.avatar_y
+
+    @property
+    def avatar_zoom(self):
+        return self.user.profile.avatar_zoom
+
+    @property
     def avatar_url(self):
-        if self.avatar:
-            return self.avatar.url
-        return "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=85"
+        return self.user.profile.avatar_url
 
     @property
     def social_links(self):

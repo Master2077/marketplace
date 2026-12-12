@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Регистрация — MarketPlace{% endblock %}
+{% block page_styles %}<link href="{% static 'css/seller.css' %}?v=registration-steps-2" rel="stylesheet"><link href="{% static 'css/registration.css' %}?v=resend-timer-1" rel="stylesheet">{% endblock %}
+{% block content %}
+<section class="product-form-panel">
+<h1>Регистрация</h1>
+<p id="registrationProgress" aria-live="polite"></p>
+<form method="post" action="{% url 'register' %}" id="registrationForm" novalidate>
+{% csrf_token %}
+<div id="registrationErrors" class="registration-errors" role="alert">{% if registration_restart %}Форма регистрации открыта заново. Если отправка не работает, обновите страницу через Ctrl + F5 и повторите ввод данных.{% endif %}{{ form.non_field_errors }}</div>
+<noscript><p class="registration-errors">Для пошаговой регистрации включите JavaScript в браузере.</p></noscript>
+<div class="registration-panels">
+{% for step in steps %}
+<section class="registration-step" data-step="{{ forloop.counter0 }}" aria-labelledby="stepTitle{{ forloop.counter0 }}">
+<h2 id="stepTitle{{ forloop.counter0 }}">{{ step.title }}</h2>
+{% if forloop.counter0 == 1 %}
+<p>Введите шестизначный код, отправленный на вашу почту. Код действует 30 минут.</p>
+<div class="registration-resend-row">
+<button type="button" id="registrationResend" class="registration-resend" aria-describedby="registrationResendTimer">Отправить код повторно</button>
+<span id="registrationResendTimer" class="registration-resend-timer" role="timer" hidden></span>
+</div>
+<p id="registrationCodeStatus" role="status" aria-live="polite"></p>
+{% endif %}
+{% for field in step.fields %}{% include "user_profile/includes/registration_field.html" %}{% endfor %}
+</section>
+{% endfor %}
+</div>
+<div class="registration-actions">
+<button type="button" id="registrationBack" hidden>Назад</button>
+<button type="button" id="registrationSkip" class="registration-skip" hidden>Пропустить</button>
+<button class="seller-primary-button" type="submit" id="registrationNext">Создать аккаунт</button>
+</div>
+</form>
+<p>Уже есть аккаунт? <a href="{% url 'login' %}">Войти</a></p>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/registration.js' %}?v=resend-timer-1" defer></script>{% endblock %}

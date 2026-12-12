@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Вход в кабинет — MarketPlace{% endblock %}
+{% block page_styles %}<link href="{% static 'css/seller.css' %}?v=registration-steps-2" rel="stylesheet">{% endblock %}
+{% block content %}
+<section class="product-form-panel">
+  <h1>Вход в аккаунт</h1>
+  <p>Нет аккаунта? <a class="seller-primary-button registration-link" href="{% url 'register' %}">Зарегистрироваться</a></p>
+  {% if request.user.is_authenticated %}
+  <p>Вы уже вошли в аккаунт. Повторно вводить данные не нужно.</p>
+  <p><a class="seller-primary-button" href="{% url 'user_profile' %}">Вернуться в свой кабинет</a></p>
+  {% endif %}
+  <div id="loginStatus" role="status" aria-live="polite" hidden></div>
+  <div id="loginServerError" class="login-notice login-notice-error" role="alert" hidden>Непредвиденная ошибка на сервере. Свяжитесь с нами на странице <a href="{% url 'contacts' %}">«Контакты»</a></div>
+  <form method="post" id="sellerLoginForm">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}{% include "seller/includes/form_field.html" %}{% endfor %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="seller-primary-button" type="submit">Войти</button>
+  </form>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/seller_login.js' %}" defer></script>{% endblock %}

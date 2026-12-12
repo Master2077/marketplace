@@ -84,3 +84,28 @@ body {
   .product-panel { padding: 18px; border-radius: 14px; }
   .product-current-price { font-size: 24px; }
 }
+
+/* Общие строки сетки выравнивают сердце с покупкой по краям карточки. */
+.product-purchase { display: contents; }
+.product-photo { grid-column: 1; grid-row: 2; }
+.product-summary { grid-column: 1; grid-row: 3; }
+.product-buy { grid-column: 1; grid-row: 4; }
+.product-detail-favorite { grid-column: 2; grid-row: 4; display: flex; justify-content: flex-end; align-items: center; }
+.purchase-note { grid-column: 1; grid-row: 5; margin-top: 0; }
+.product-about { grid-column: 2; grid-row: 2; align-self: start; display: flex; flex-direction: column; min-height: 0; height: var(--description-height, 420px); overflow: hidden; }
+.product-about h2 { flex: none; margin-bottom: 12px; }
+.product-facts { flex: none; margin: 0 0 16px; }
+.product-facts > div { padding: 8px 0; }
+.product-description-label { flex: none; margin: 0 0 8px; color: var(--muted); font-size: 14px; font-weight: 400; }
+.product-description { flex: 1; min-height: 0; overflow: hidden; scrollbar-gutter: stable; }
+.product-description p:last-child { margin-bottom: 0; }
+.product-description.is-scrollable { overflow-y: auto; overscroll-behavior-y: contain; }
+.product-description-more { flex: none; align-self: flex-end; padding: 6px 0 0 12px; border: 0; background: transparent; color: var(--muted); font-size: 14px; }
+.product-description-more[hidden] { display: none; }
+.product-description-more:focus-visible, .product-description:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+@media (max-width: 991px) {
+  .product-panel { grid-template-columns: minmax(0, 1fr) auto; }
+  .product-author, .product-photo, .product-summary, .purchase-note, .product-about { grid-column: 1 / -1; }
+  .product-about { grid-row: 6; width: 100%; }
+  .product-detail-favorite { grid-column: 2; }
+}

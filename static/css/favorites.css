@@ -46,7 +46,7 @@ main {
 
 
 .page-title {
-  margin: 0 0 8px;
+  margin: 0 0 24px;
   font-size: 30px;
   font-weight: 700;
 }
@@ -85,72 +85,6 @@ main {
 .favorites-tabs .nav-link.active {
   border-bottom-color: var(--red);
   background: transparent;
-  color: #fff;
-}
-
-
-.product-card {
-  height: 100%;
-  padding: 12px;
-  border: 0;
-  border-radius: 9px;
-  background: var(--panel);
-  color: var(--text);
-  transition: background .15s ease, transform .15s ease;
-}
-
-
-.product-card:hover {
-  transform: translateY(-3px);
-  background: var(--panel-hover);
-}
-
-
-.product-image {
-  width: 100%;
-  aspect-ratio: 1 / 1;
-  margin-bottom: 12px;
-  border-radius: 6px;
-  object-fit: cover;
-  background: #292929;
-}
-
-
-.product-title {
-  min-height: 40px;
-  margin: 0 0 6px;
-  font-size: 14px;
-  font-weight: 600;
-}
-
-
-.product-seller {
-  margin: 0 0 8px;
-  color: var(--muted);
-  font-size: 12px;
-}
-
-
-.product-price {
-  margin-bottom: 12px;
-  font-size: 16px;
-  font-weight: 700;
-}
-
-
-.buy-button {
-  width: 100%;
-  border: 0;
-  border-radius: 5px;
-  padding: 8px;
-  background: var(--red);
-  color: #fff;
-  font-weight: 600;
-}
-
-
-.buy-button:hover {
-  background: #c62828;
   color: #fff;
 }
 
@@ -278,3 +212,8 @@ main {
     font-size: 13px;
   }
 }
+
+#favoritePosts .home-blog-feed { display: grid; gap: var(--post-gap, 32px); }
+
+.topbar.favorites-search { display: flex; flex-direction: row; align-items: stretch; justify-content: flex-start; gap: 12px; margin-bottom: 30px; }
+.favorites-search .search-box { min-width: 0; }

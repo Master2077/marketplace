@@ -1,0 +1,27 @@
+{% load blog_counts %}
+<div class="comment-card{% if preview_comment %} comment-preview{% endif %}{% if comment.thread_id %} comment-reply{% endif %}"{% if not preview_comment %} id="comment-{{ comment.pk }}"{% endif %}>
+  {% include "includes/avatar.html" with profile=comment.user.profile crop_class="comment-avatar" only %}
+  {% if not preview_comment and not comment.is_deleted %}
+  <button type="button" class="comment-actions-trigger" aria-label="Действия с комментарием {{ comment.user.profile.nickname }}" aria-haspopup="dialog" data-reply-url="{% url 'blog:comment_reply' comment.pk %}" data-delete-url="{% url 'blog:comment_delete' comment.pk %}" data-comment-id="{{ comment.pk }}" data-recipient="{{ comment.user.profile.nickname|default:comment.user.username }}" data-can-delete="{% if request.user.pk == comment.user_id or request.user.pk == post.author_id %}true{% else %}false{% endif %}"></button>
+  {% endif %}
+  <div class="comment-body">
+    {% if preview_comment %}<a class="comment-preview-link" href="{% url 'blog:detail' post.pk %}#comments">{% else %}<div class="comment-message">{% endif %}
+      <strong>{{ comment.user.profile.nickname|default:comment.user.username }}:</strong>
+      {% if comment.reply_to_id %}<span class="comment-recipient">@{{ comment.reply_to.user.profile.nickname|default:comment.reply_to.user.username }}</span> {% endif %}
+      {% if comment.is_deleted %}<span class="deleted-comment">Комментарий удалён.</span>
+      {% elif comment.content|length > 100 %}
+      <span class="comment-text" data-comment-short>{{ comment.content|slice:":100" }}…</span><span class="comment-text" data-comment-full hidden>{{ comment.content }}</span>
+      {% else %}<span class="comment-text">{{ comment.content }}</span>{% endif %}
+    {% if preview_comment %}</a>{% else %}</div>{% endif %}
+    {% if comment.content|length > 100 %}<button type="button" class="comment-expand" aria-expanded="false">Дальше</button>{% endif %}
+  </div>
+  <div class="comment-reactions">
+  {% if not preview_comment and not comment.thread_id and comment.replies_count %}<button type="button" class="comment-replies-toggle" data-thread-url="{% url 'blog:comment_thread' comment.pk %}" aria-expanded="{{ thread_open|yesno:'true,false' }}" aria-controls="replies-{{ comment.pk }}">Ответы: {{ comment.replies_count }}</button>{% endif %}
+  {% if not comment.is_deleted %}<form class="comment-like-form" method="post" action="{% url 'blog:comment_like' comment.pk %}" data-comment-id="{{ comment.pk }}">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="{% if comment.is_liked %}remove{% else %}add{% endif %}">
+    <button class="comment-heart{% if comment.is_liked %} is-liked{% endif %}" type="submit" aria-pressed="{{ comment.is_liked|yesno:'true,false' }}" aria-label="{% if comment.is_liked %}Убрать лайк комментария{% else %}Нравится комментарий{% endif %}"><i class="bi bi-heart{% if comment.is_liked %}-fill{% endif %}" aria-hidden="true"></i></button>
+    <span data-comment-like-count title="{{ comment.likes_count }}">{{ comment.likes_count|compact_count }}</span>
+  </form>{% endif %}
+  </div>
+</div>

@@ -1,0 +1,5 @@
+<form class="home-search" method="get" action="{{ search_url }}" role="search">
+  <input class="search-box" name="q" value="{{ search_query }}" type="search" placeholder="Поиск контента" aria-label="{{ search_label|default:'Поиск контента' }}">
+  {% if section_input_id %}<input type="hidden" name="section" value="{{ section }}" id="{{ section_input_id }}">{% endif %}
+  <button class="btn search-submit" type="submit">Найти</button>
+</form>

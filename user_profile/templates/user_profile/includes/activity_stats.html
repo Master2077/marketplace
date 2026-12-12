@@ -1,0 +1,15 @@
+<div class="profile-activity-stats">
+  <div class="profile-stat-group" role="group" aria-label="Моя активность">
+    {% url 'subscriptions:index' as subscriptions_url %}
+    {% url 'favorites' as favorites_url %}
+    {% include "user_profile/includes/stat_card.html" with label="Подписки" value=subscriptions_count href=subscriptions_url description="Мои подписки" only %}
+    {% include "user_profile/includes/stat_card.html" with label="Избранное" value=favorites_count href=favorites_url description="Сохранённые товары и посты" only %}
+  </div>
+  {% if request.user.is_author %}
+  <div class="profile-stat-divider" aria-hidden="true"></div>
+  <div class="profile-stat-group" role="group" aria-label="Активность моих подписчиков">
+    {% include "user_profile/includes/stat_card.html" with label="Фанаты" value=subscribers_count description="Фанаты автора" only %}
+    {% include "user_profile/includes/stat_card.html" with label="Лайки" value=likes_count description="Добавления моих товаров и постов в избранное другими пользователями" only %}
+  </div>
+  {% endif %}
+</div>

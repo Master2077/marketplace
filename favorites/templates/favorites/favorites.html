@@ -1,163 +1,41 @@
 {% extends "base.html" %}
 {% load static %}
-
 {% block title %}Избранное{% endblock %}
-
-{% block page_styles %}<link href="{% static 'css/favorites.css' %}" rel="stylesheet">{% endblock %}
-
-{% block page_header %}
-    <div class="topbar">
-      <input
-        class="search-box"
-        type="search"
-        placeholder="Поиск в избранном"
-        aria-label="Поиск в избранном"
-      >
-    </div>
-
-    {% include "includes/page_header.html" with heading="Избранное" description="Сохранённые товары и магазины, которые вам понравились." description_class="page-description" header_class="" only %}
+{% block page_styles %}
+<link href="{% static 'css/index.css' %}" rel="stylesheet">
+<link href="{% static 'css/blog.css' %}?v=replies-3" rel="stylesheet">
+<link href="{% static 'css/favorites.css' %}?v=post-spacing-5" rel="stylesheet">
 {% endblock %}
-
 {% block content %}
-
-    <ul class="nav favorites-tabs" id="favoritesTabs" role="tablist">
-      <li class="nav-item" role="presentation">
-        <button
-          class="nav-link active"
-          id="products-tab"
-          data-bs-toggle="tab"
-          data-bs-target="#favorite-products"
-          type="button"
-          role="tab"
-          aria-controls="favorite-products"
-          aria-selected="true"
-        >
-          Товары
-        </button>
-      </li>
-      <li class="nav-item" role="presentation">
-        <button
-          class="nav-link"
-          id="sellers-tab"
-          data-bs-toggle="tab"
-          data-bs-target="#favorite-sellers"
-          type="button"
-          role="tab"
-          aria-controls="favorite-sellers"
-          aria-selected="false"
-        >
-          Продавцы
-        </button>
-      </li>
-    </ul>
-
-    <div class="tab-content">
-      <section
-        class="tab-pane fade show active"
-        id="favorite-products"
-        role="tabpanel"
-        aria-labelledby="products-tab"
-        tabindex="0"
-      >
-        <div class="row row-cols-2 row-cols-lg-3 row-cols-xxl-4 g-3">
-          <div class="col">
-            <article class="product-card">
-              <img
-                class="product-image"
-                src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=500&q=80"
-                alt="Беспроводные наушники"
-              >
-              <h2 class="product-title">Беспроводные наушники</h2>
-              <p class="product-seller">Продавец: ГаджетМаркет</p>
-              <div class="product-price">3 490 ₽</div>
-              <button class="btn buy-button">Купить</button>
-            </article>
-          </div>
-
-          <div class="col">
-            <article class="product-card">
-              <img
-                class="product-image"
-                src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=500&q=80"
-                alt="Наручные часы"
-              >
-              <h2 class="product-title">Часы с классическим дизайном</h2>
-              <p class="product-seller">Продавец: Анастасия</p>
-              <div class="product-price">2 890 ₽</div>
-              <button class="btn buy-button">Купить</button>
-            </article>
-          </div>
-
-          <div class="col">
-            <article class="product-card">
-              <img
-                class="product-image"
-                src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=500&q=80"
-                alt="Спортивные кроссовки"
-              >
-              <h2 class="product-title">Кроссовки для прогулок</h2>
-              <p class="product-seller">Продавец: Стиль рядом</p>
-              <div class="product-price">5 790 ₽</div>
-              <button class="btn buy-button">Купить</button>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <section
-        class="tab-pane fade"
-        id="favorite-sellers"
-        role="tabpanel"
-        aria-labelledby="sellers-tab"
-        tabindex="0"
-      >
-        <div class="row row-cols-2 row-cols-lg-3 row-cols-xxl-4 g-3">
-          <div class="col">
-            <a class="seller-card" href="#">
-              <img
-                src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=600&q=80"
-                alt=""
-              >
-              <div class="seller-info">
-                <div class="seller-name">ГаджетМаркет</div>
-                <div class="seller-description">Техника и аксессуары</div>
-                <span class="seller-link">В магазин</span>
-              </div>
-            </a>
-          </div>
-
-          <div class="col">
-            <a class="seller-card" href="#">
-              <img
-                src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=600&q=80"
-                alt=""
-              >
-              <div class="seller-info">
-                <div class="seller-name">Стиль рядом</div>
-                <div class="seller-description">Одежда и аксессуары</div>
-                <span class="seller-link">В магазин</span>
-              </div>
-            </a>
-          </div>
-
-          <div class="col">
-            <a class="seller-card" href="#">
-              <img
-                src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=600&q=80"
-                alt=""
-              >
-              <div class="seller-info">
-                <div class="seller-name">Дом и уют</div>
-                <div class="seller-description">Мебель и декор для дома</div>
-                <span class="seller-link">В магазин</span>
-              </div>
-            </a>
-          </div>
-        </div>
-      </section>
-    </div>
+<form class="topbar favorites-search" method="get" action="{% url 'favorites' %}" role="search">
+  <input class="search-box" name="q" value="{{ search_query }}" type="search" placeholder="Поиск контента" aria-label="Поиск в избранном">
+  <input type="hidden" name="section" value="{{ section }}" id="favoriteSearchSection">
+  <button class="btn search-submit" type="submit">Найти</button>
+</form>
+{% if search_query %}
+  {% url 'favorites' as reset_url %}
+  {% include "includes/search_reset.html" with reset_url=reset_url reset_section=section only %}
+{% endif %}
+<h1 class="page-title">Избранное</h1>
+<div class="favorites-tabs" role="tablist" aria-label="Разделы избранного">
+  <button type="button" class="nav-link{% if section == 'products' %} active{% endif %}" id="favoriteProductsTab" role="tab" aria-controls="favoriteProducts" aria-selected="{% if section == 'products' %}true{% else %}false{% endif %}" tabindex="{% if section == 'products' %}0{% else %}-1{% endif %}" data-favorite-tab>Товары</button>
+  <button type="button" class="nav-link{% if section == 'posts' %} active{% endif %}" id="favoritePostsTab" role="tab" aria-controls="favoritePosts" aria-selected="{% if section == 'posts' %}true{% else %}false{% endif %}" tabindex="{% if section == 'posts' %}0{% else %}-1{% endif %}" data-favorite-tab>Посты</button>
+</div>
+{% if not request.user.is_authenticated %}<p>Чтобы сохранять избранное, <a href="{% url 'login' %}?next={{ request.path|urlencode }}">войдите в аккаунт</a>.</p>{% endif %}
+<section id="favoriteProducts" role="tabpanel" aria-labelledby="favoriteProductsTab" {% if section != 'products' %}hidden{% endif %}>
+  <div class="row row-cols-2 row-cols-lg-4 g-3">
+  {% for product in products %}<div class="col" data-favorite-item>{% include "includes/product_card.html" %}</div>{% endfor %}
+  </div>
+  <p data-favorite-empty {% if products %}hidden{% endif %}>{% if search_query %}В избранном нет товаров по вашему запросу.{% else %}В избранном пока нет товаров.{% endif %}</p>
+</section>
+<section id="favoritePosts" role="tabpanel" aria-labelledby="favoritePostsTab" {% if section != 'posts' %}hidden{% endif %}>
+  <div class="home-blog-feed">
+  {% for post in posts %}<div data-favorite-item>{% include "blog/includes/post_card.html" with show_author=True hide_actions=True %}</div>{% endfor %}
+  </div>
+  <p data-favorite-empty {% if posts %}hidden{% endif %}>{% if search_query %}В избранном нет постов по вашему запросу.{% else %}В избранном пока нет постов.{% endif %}</p>
+</section>
 {% endblock %}
-
 {% block scripts %}
-{% include "includes/bootstrap_scripts.html" %}
+<script src="{% static 'js/blog_text.js' %}" defer></script>
+{% include "includes/blog_view_tracking.html" %}
 {% endblock %}

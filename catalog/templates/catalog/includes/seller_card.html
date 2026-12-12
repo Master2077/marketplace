@@ -1,0 +1,9 @@
+<a class="catalog-seller-card" href="{% url 'author_detail' author.pk %}">
+  {% if author.profile %}
+    {% include "seller/includes/avatar.html" with profile=author.profile crop_class="catalog-seller-avatar" only %}
+  {% else %}
+    <span class="catalog-seller-avatar catalog-avatar-placeholder" aria-hidden="true">👤</span>
+  {% endif %}
+  <span class="catalog-seller-name">{{ author.profile.nickname|default:"Не указан" }}</span>
+  <span class="catalog-seller-count">Товаров: {{ author.product_count }}</span>
+</a>

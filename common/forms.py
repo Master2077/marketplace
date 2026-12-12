@@ -6,7 +6,22 @@ ALLOWED_IMAGE_FORMATS = {"JPEG", "PNG", "WEBP"}
 IMAGE_ACCEPT = ".jpg,.jpeg,.png,.webp"
 
 
-class UploadImageField(forms.ImageField):
+class RestrictedImageField(forms.ImageField):
+    """Проверяет реальный формат изображения, включая переименованные файлы."""
+
+    def to_python(self, data):
+        image = super().to_python(data)
+        if image is not None and image.image.format not in ALLOWED_IMAGE_FORMATS:
+            raise forms.ValidationError(
+                "Файл распознан как %(format)s. Допустимы JPG/JPEG, PNG и WebP. "
+                "Сохраните изображение в одном из этих форматов: простая смена расширения не меняет формат файла.",
+                code="unsupported_image_format",
+                params={"format": image.image.format or "неизвестный формат"},
+            )
+        return image
+
+
+class UploadImageField(RestrictedImageField):
     """Общие ограничения загрузки изображений товаров и постов."""
 
     def to_python(self, data):
@@ -14,9 +29,4 @@ class UploadImageField(forms.ImageField):
             raise forms.ValidationError(
                 "Размер изображения не должен превышать 5 МБ.", code="image_too_large",
             )
-        image = super().to_python(data)
-        if image is not None and image.image.format not in ALLOWED_IMAGE_FORMATS:
-            raise forms.ValidationError(
-                "Допустимы только изображения JPEG, PNG и WebP.", code="unsupported_image_format",
-            )
-        return image
+        return super().to_python(data)

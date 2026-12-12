@@ -1,0 +1,5 @@
+<div class="product-form-field">
+  <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} *{% endif %}</label>
+  {{ field }}
+  <div class="registration-errors" data-errors-for="{{ field.name }}" id="{{ field.id_for_label }}_errors" aria-live="polite">{{ field.errors }}</div>
+</div>

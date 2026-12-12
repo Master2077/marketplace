@@ -5,3 +5,6 @@ class UserProfileConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
     name = "user_profile"
     verbose_name = "Профиль"
+
+    def ready(self):
+        from . import signals  # noqa: F401

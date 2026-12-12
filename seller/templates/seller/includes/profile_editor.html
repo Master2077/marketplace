@@ -9,19 +9,7 @@
         <h3 id="profileMediaTitle" aria-live="polite">Аватар</h3>
         <button type="button" id="nextProfileMedia" class="media-arrow" aria-label="К настройке обложки">→</button>
       </div>
-    <div class="profile-avatar-field" id="avatarEditorPanel">
-      {% include "seller/includes/avatar.html" with crop_class="avatar-crop-editor" crop_id="avatarCrop" image_id="avatarPreview" %}
-      <label for="{{ profile_form.avatar.id_for_label }}" class="profile-avatar-picker">Изменить аватар</label>
-      {{ profile_form.avatar }}
-      {{ profile_form.avatar.errors }}
-      <p class="field-help">Перетащите изображение внутри круга или настройте область ползунками.</p>
-      <div class="avatar-crop-controls">
-        {% include "seller/includes/form_field.html" with field=profile_form.avatar_zoom %}
-        {% include "seller/includes/form_field.html" with field=profile_form.avatar_x %}
-        {% include "seller/includes/form_field.html" with field=profile_form.avatar_y %}
-        <button type="button" class="product-delete-cancel" id="resetAvatarCrop">Сбросить область</button>
-      </div>
-    </div>
+    {% include "user_profile/includes/avatar_editor.html" %}
       <div id="coverEditorPanel" hidden data-has-errors="{% if profile_form.cover.errors %}true{% else %}false{% endif %}">
         {% include "seller/includes/cover.html" with preview=True %}
         {% include "seller/includes/form_field.html" with field=profile_form.cover %}

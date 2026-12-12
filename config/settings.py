@@ -43,16 +43,20 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "users.apps.UsersConfig",
     # Приложения страниц
     "home",
     "catalog",
     "favorites",
+    "subscriptions.apps.SubscriptionsConfig",
     "orders",
     "user_profile",
     "seller",
     "contacts",
     "blog.apps.BlogConfig",
 ]
+
+AUTH_USER_MODEL = "users.CustomUser"
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -148,11 +152,19 @@ MAILERS = {
     "default": {
         "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
         "OPTIONS": {
-            "host": "smtp.example.net",
+            "host": "smtp.gmail.com",
             "port": 587,
             "use_tls": True,
-            #"username": os.environ["EMAIL_ACCOUNT_ID"],
-            #"password": os.environ["EMAIL_API_KEY"],
+            "use_ssl": False,
+            "username": os.getenv("EMAIL_HOST_USER"),
+            "password": os.getenv("EMAIL_HOST_PASSWORD"),
+            "timeout": 30,
         },
     },
 }
+
+DEFAULT_FROM_EMAIL = os.getenv("EMAIL_HOST_USER")
+
+LOGIN_URL = "login"
+
+EMAIL_CONFIRMATION_MAX_AGE = 30 * 60

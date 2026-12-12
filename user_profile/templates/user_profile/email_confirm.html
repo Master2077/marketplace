@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Подтверждение почты{% endblock %}
+{% block page_styles %}<link href="{% static 'css/seller.css' %}" rel="stylesheet">{% endblock %}
+{% block content %}<section class="product-form-panel">
+{% if confirmed %}<h1>Почта подтверждена</h1><p class="login-notice login-notice-success">Теперь вы можете войти в аккаунт.</p><a class="seller-primary-button" href="{% url 'login' %}">Войти</a>
+{% elif valid_token %}<h1>Подтверждение почты</h1><form method="post">{% csrf_token %}<button class="seller-primary-button" type="submit">Подтвердить почту</button></form>
+{% else %}<h1>Ссылка недействительна</h1><p>Срок действия истёк, ссылка уже использована или заменена новой.</p><a href="{% url 'email_confirmation_pending' %}">Запросить новое письмо</a> · <a href="{% url 'login' %}">Войти</a>{% endif %}
+</section>{% endblock %}

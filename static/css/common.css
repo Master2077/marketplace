@@ -206,3 +206,7 @@
 .status.shipped{color:#72b7ff;background:rgba(75,155,240,.12)}
 .status.processing{color:#f0bd62;background:rgba(230,170,65,.12)}
 .status.cancelled{color:#f07878;background:rgba(229,80,80,.12)}
+
+/* Общая кнопка поиска на главной и в каталоге. */
+.search-submit { transition: background-color .15s, border-color .15s, color .15s; }
+.search-box:not(:placeholder-shown) ~ .search-submit { background-color: var(--red, #e53935); border-color: var(--red, #e53935); color: #fff; }

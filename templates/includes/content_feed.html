@@ -1,0 +1,16 @@
+    {% include "includes/content_tabs.html" with tabs_label=tabs_label|default:"Разделы главной" products_label="Товары" blog_label="Блог" %}
+    <div class="author-panels" id="authorPanels">
+      <div class="author-panel" id="productsPanel" role="tabpanel" aria-labelledby="productsTab"{% if section == 'blog' %} hidden inert{% endif %}>
+        {% include "home/includes/products.html" %}
+      </div>
+      <div class="author-panel" id="blogPanel" role="tabpanel" aria-labelledby="blogTab"{% if section == 'products' %} hidden inert{% endif %}>
+        <section class="author-blog home-blog-feed{% if empty_blog_align_left and not blog_posts %} empty-feed-left{% endif %}" aria-label="Посты авторов">
+          {% for post in blog_posts %}
+            {% include "blog/includes/post_card.html" with show_author=True hide_actions=True %}
+          {% empty %}
+            <p>{% if search_query %}По вашему запросу посты не найдены.{% else %}{{ empty_blog_message|default:"Опубликованных постов пока нет." }}{% endif %}</p>
+          {% endfor %}
+          {% include "includes/pagination.html" with page_obj=blog_posts page_numbers=blog_page_numbers query_prefix=blog_query_prefix pagination_label="Страницы блога" %}
+        </section>
+      </div>
+    </div>

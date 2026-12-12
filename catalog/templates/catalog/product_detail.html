@@ -1,8 +1,8 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static favorite_tags %}
 
 {% block title %}{{ product.name }} — MarketPlace{% endblock %}
-{% block page_styles %}<link href="{% static 'css/product_detail.css' %}" rel="stylesheet">{% endblock %}
+{% block page_styles %}<link href="{% static 'css/product_detail.css' %}?v=description-3" rel="stylesheet">{% endblock %}
 {% block main_attributes %}class="product-page"{% endblock %}
 
 {% block content %}
@@ -22,6 +22,7 @@
       {% else %}
       <div class="product-photo product-photo-empty">Фото пока нет</div>
       {% endif %}
+      <div class="product-summary">
       <h1 id="product-name">{{ product.name }}</h1>
       <div class="product-prices">
         <span class="product-current-price">{{ product.price|floatformat:2 }} ₽</span>
@@ -29,7 +30,9 @@
         <del class="product-old-price">{{ product.old_price|floatformat:2 }} ₽</del>
         {% endif %}
       </div>
+      </div>
       <button class="product-buy" type="button" aria-describedby="purchase-note" {% if not product.stock %}disabled{% endif %}>Купить</button>
+      <div class="product-detail-favorite">{% if product.is_active %}{% favorite_heart product "product" %}{% endif %}</div>
       <p class="purchase-note" id="purchase-note">{% if product.stock %}Оформление покупки пока недоступно.{% else %}Нет в наличии.{% endif %}</p>
     </div>
     {% include "catalog/includes/product_description.html" %}
@@ -38,4 +41,5 @@
 
 {% block scripts %}
   <script src="{% static 'js/history_back.js' %}" defer></script>
+  <script src="{% static 'js/product_description.js' %}" defer></script>
 {% endblock %}

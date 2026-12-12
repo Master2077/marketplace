@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Мои подписки{% endblock %}
+{% block page_styles %}
+<link href="{% static 'css/recent_sellers.css' %}" rel="stylesheet">
+<link href="{% static 'css/index.css' %}" rel="stylesheet">
+<link href="{% static 'css/blog.css' %}?v=replies-3" rel="stylesheet">
+<link href="{% static 'css/subscriptions.css' %}?v=search-2" rel="stylesheet">
+{% endblock %}
+{% block content %}
+<div class="topbar">
+  {% url 'subscriptions:index' as search_url %}
+  {% include "includes/content_search.html" with search_url=search_url search_label="Поиск контента в подписках" section_input_id="subscriptionSearchSection" %}
+</div>
+<section aria-labelledby="followedAuthorsTitle">
+  <h1 class="section-title" id="followedAuthorsTitle">Любимые авторы</h1>
+  <div class="followed-authors-row">
+    <div class="recent-sellers">
+      {% for author in followed_authors %}
+        {% include "home/includes/seller_link.html" with author=author profile=author.profile only %}
+      {% empty %}
+        <p>{% if request.user.is_authenticated %}Здесь пока пусто... Подпишитесь на своих любимых авторов и начинайте следить за их творчеством!{% else %}<a href="{% url 'login' %}?next={{ request.path|urlencode }}">Войдите в аккаунт</a>, чтобы видеть свои подписки.{% endif %}</p>
+      {% endfor %}
+    </div>
+    {% if show_all_authors %}<button class="all-authors-button" type="button" id="openSubscriptions" aria-haspopup="dialog" aria-controls="subscriptionsDialog">Все</button>{% endif %}
+  </div>
+</section>
+{% if search_query %}
+<section aria-label="Найденные авторы из подписок">
+  <h2 class="section-title">Авторы по запросу «{{ search_query }}»</h2>
+  <div class="recent-sellers">
+    {% for subscription in found_authors %}
+      {% include "home/includes/seller_link.html" with author=subscription.author profile=subscription.author.profile only %}
+    {% empty %}<p>Авторы не найдены.</p>{% endfor %}
+  </div>
+  {% url 'subscriptions:index' as reset_url %}
+  {% include "includes/search_reset.html" with reset_url=reset_url only %}
+</section>
+{% endif %}
+{% include "includes/content_feed.html" %}
+{% endblock %}
+{% block extra_content %}
+{% if show_all_authors %}
+<dialog id="subscriptionsDialog" class="subscriptions-dialog" aria-labelledby="subscriptionsTitle">
+  <div class="subscriptions-dialog-heading"><h2 id="subscriptionsTitle">Все подписки</h2><button type="button" id="closeSubscriptions" aria-label="Закрыть" autofocus>×</button></div>
+  <div class="subscriptions-list">
+    {% for author in all_followed_authors %}
+      {% include "home/includes/seller_link.html" with author=author profile=author.profile only %}
+    {% endfor %}
+  </div>
+</dialog>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+{% include "includes/blog_view_tracking.html" %}
+<script src="{% static 'js/seller_tabs.js' %}" defer></script>
+<script src="{% static 'js/blog_text.js' %}" defer></script>
+<script src="{% static 'js/subscriptions.js' %}?v=confirm-2" defer></script>
+{% endblock %}

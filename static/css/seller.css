@@ -4,13 +4,7 @@
 .seller-product-card { position: relative; }
 .profile-edit-button { position: absolute; right: 0; bottom: -56px; width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 50%; background: var(--panel); color: var(--text); cursor: pointer; }
 .profile-edit-button:hover { background: var(--hover); color: var(--accent); }
-.profile-editor { width: min(580px, calc(100vw - 32px)); max-height: calc(100dvh - 40px); overflow-y: auto; padding: 28px; border: 1px solid var(--border); border-radius: 16px; background: var(--panel); color: var(--text); }
-.profile-editor::backdrop { background: rgb(0 0 0 / 65%); }
-.profile-editor h2 { margin: 0 0 24px; font-size: 24px; }
-.profile-media-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
-.profile-media-heading h3 { margin: 0; font-size: 20px; flex: 1; text-align: center; }
 .media-arrow { width: 40px; height: 40px; border: 1px solid var(--border); border-radius: 50%; background: var(--hover); color: var(--text); font-size: 24px; }
-.profile-editor-divider { border: 0; border-top: 1px solid var(--border); opacity: 1; margin: 24px 0; }
 .cover-media { position: relative; aspect-ratio: 3 / 1; overflow: hidden; border-radius: inherit; background: #121212; }
 .profile-cover > .cover-media { position: absolute; inset: 0; aspect-ratio: auto; }
 .cover-media:has(.cover-placeholder) { background: transparent; }
@@ -22,16 +16,6 @@
 .cover-controls { position: absolute; bottom: 12px; right: 12px; display: flex; flex-wrap: wrap; gap: 8px; max-width: calc(100% - 24px); }
 .cover-controls button { border: 1px solid #ffffff44; border-radius: 20px; padding: 6px 12px; background: #181818dd; color: #fff; font-size: 12px; }
 .cover-controls button:focus-visible, .media-arrow:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.profile-editor .dark-control { font-size: 14px; }
-.profile-avatar-field { margin-bottom: 24px; text-align: center; }
-.profile-avatar-picker { display: inline-flex; flex-direction: column; align-items: center; gap: 10px; cursor: pointer; color: var(--muted); font-size: 13px; }
-.avatar-crop { display: block; overflow: hidden; border-radius: 50%; }
-.avatar-crop-image { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: var(--avatar-x, 50%) var(--avatar-y, 50%); transform: scale(var(--avatar-zoom, 1)); transform-origin: var(--avatar-x, 50%) var(--avatar-y, 50%); }
-.avatar-crop-editor { width: min(240px, 100%); aspect-ratio: 1; margin: 0 auto 14px; background: var(--bg); box-shadow: 0 0 0 2px var(--border); cursor: grab; touch-action: none; user-select: none; }
-.avatar-crop-editor:active { cursor: grabbing; }
-.profile-avatar-field:focus-within .avatar-crop-editor { outline: 2px solid var(--accent); outline-offset: 3px; }
-.avatar-crop-controls { max-width: 320px; margin: 16px auto 0; text-align: left; }
-.avatar-crop-control { display: block; width: 100%; accent-color: var(--accent); }
 .profile-description { white-space: normal; overflow-wrap: anywhere; }
 .profile-name, .profile-handle { overflow-wrap: anywhere; }
 .seller-product-link { display: block; color: inherit; text-decoration: none; }
@@ -66,6 +50,12 @@ main:has(.add-product-button) { padding-bottom: 110px; }
 .form-checkbox, .product-options input { accent-color: var(--accent); }
 .field-help { color: var(--muted); font-size: 13px; }
 .errorlist { margin: 8px 0; padding-left: 20px; color: #f07878; }
+.login-notice { margin: 12px 0; padding: 12px 16px; border-radius: 8px; }
+.login-notice-success { color: #78df9a; background: #153824; }
+.login-notice-error { color: #f07878; background: #381b1b; }
+.login-notice-error a { color: inherit; text-decoration: underline; }
+.registration-link { display: inline-block; text-decoration: none; margin-left: 8px; color: #fff; }
+.registration-link:hover { color: #fff; }
 .product-form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; }
 .seller-cancel { color: var(--muted); }
 @media (max-width: 575px) {
@@ -716,3 +706,5 @@ main {
 
   .product-price { font-size: 13px; }
 }
+
+.subscription-feedback { margin: 10px 0 0; color: #f07878; font-size: 14px; }

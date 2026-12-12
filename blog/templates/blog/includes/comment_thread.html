@@ -1,0 +1,6 @@
+<div class="comment-thread" data-thread-id="{{ comment.pk }}">
+  {% include "blog/includes/comment.html" %}
+  <div class="comment-replies" id="replies-{{ comment.pk }}"{% if not thread_open %} hidden{% endif %}>
+    {% for reply in replies %}{% include "blog/includes/comment.html" with comment=reply %}{% endfor %}
+  </div>
+</div>

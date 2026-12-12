@@ -1,0 +1,11 @@
+<dialog class="logout-dialog" id="logoutDialog" aria-labelledby="logoutTitle" aria-describedby="logoutDescription">
+  <h2 id="logoutTitle">Выйти из аккаунта?</h2>
+  <p id="logoutDescription">Вы уверены, что хотите выйти из аккаунта?</p>
+  <form method="post" action="{% url 'logout' %}">
+    {% csrf_token %}
+    <div class="logout-actions">
+      <button type="button" id="cancelLogout" autofocus>Остаться</button>
+      <button type="submit" class="profile-logout">Выйти</button>
+    </div>
+  </form>
+</dialog>
