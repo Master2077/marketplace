@@ -1,0 +1,15 @@
+{% if perms.catalog.can_unpublish_product or perms.catalog.delete_product %}
+<div class="product-form-actions" aria-label="Модерация товара">
+  {% if perms.catalog.can_unpublish_product and product.is_active %}
+  <form method="post" action="{% url 'seller_product_visibility' product.pk %}">
+    {% csrf_token %}
+    <button type="submit" class="seller-primary-button">Снять с публикации</button>
+  </form>
+  {% endif %}
+  {% if not product.is_active %}<span>Товар снят с публикации</span>{% endif %}
+  {% if perms.catalog.delete_product %}
+  <button type="button" class="product-delete-trigger" data-delete-url="{% url 'seller_product_delete' product.pk %}" data-product-name="{{ product.name }}">Удалить товар</button>
+  {% endif %}
+</div>
+{% if perms.catalog.delete_product %}{% include "seller/includes/delete_dialog.html" %}{% endif %}
+{% endif %}

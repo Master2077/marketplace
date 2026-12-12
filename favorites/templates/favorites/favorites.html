@@ -4,7 +4,7 @@
 {% block page_styles %}
 <link href="{% static 'css/index.css' %}" rel="stylesheet">
 <link href="{% static 'css/blog.css' %}?v=replies-3" rel="stylesheet">
-<link href="{% static 'css/favorites.css' %}?v=post-spacing-5" rel="stylesheet">
+<link href="{% static 'css/favorites.css' %}?v=section-design-6" rel="stylesheet">
 {% endblock %}
 {% block content %}
 <form class="topbar favorites-search" method="get" action="{% url 'favorites' %}" role="search">
@@ -17,9 +17,10 @@
   {% include "includes/search_reset.html" with reset_url=reset_url reset_section=section only %}
 {% endif %}
 <h1 class="page-title">Избранное</h1>
-<div class="favorites-tabs" role="tablist" aria-label="Разделы избранного">
-  <button type="button" class="nav-link{% if section == 'products' %} active{% endif %}" id="favoriteProductsTab" role="tab" aria-controls="favoriteProducts" aria-selected="{% if section == 'products' %}true{% else %}false{% endif %}" tabindex="{% if section == 'products' %}0{% else %}-1{% endif %}" data-favorite-tab>Товары</button>
-  <button type="button" class="nav-link{% if section == 'posts' %} active{% endif %}" id="favoritePostsTab" role="tab" aria-controls="favoritePosts" aria-selected="{% if section == 'posts' %}true{% else %}false{% endif %}" tabindex="{% if section == 'posts' %}0{% else %}-1{% endif %}" data-favorite-tab>Посты</button>
+<div class="author-sections" role="tablist" aria-label="Разделы избранного">
+  <button type="button" class="{% if section == 'products' %}active{% endif %}" id="favoriteProductsTab" role="tab" aria-controls="favoriteProducts" aria-selected="{% if section == 'products' %}true{% else %}false{% endif %}" tabindex="{% if section == 'products' %}0{% else %}-1{% endif %}" data-favorite-tab>Товары</button>
+  <span aria-hidden="true">/</span>
+  <button type="button" class="{% if section == 'posts' %}active{% endif %}" id="favoritePostsTab" role="tab" aria-controls="favoritePosts" aria-selected="{% if section == 'posts' %}true{% else %}false{% endif %}" tabindex="{% if section == 'posts' %}0{% else %}-1{% endif %}" data-favorite-tab>Блог</button>
 </div>
 {% if not request.user.is_authenticated %}<p>Чтобы сохранять избранное, <a href="{% url 'login' %}?next={{ request.path|urlencode }}">войдите в аккаунт</a>.</p>{% endif %}
 <section id="favoriteProducts" role="tabpanel" aria-labelledby="favoriteProductsTab" {% if section != 'products' %}hidden{% endif %}>

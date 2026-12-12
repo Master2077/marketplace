@@ -1,0 +1,27 @@
+<form method="post" enctype="multipart/form-data" action="{% url 'product_update' product.pk %}" id="productEditorForm">
+  {% csrf_token %}
+  <div class="errorlist" data-product-errors role="alert"></div>
+  <section class="product-editor-photo" aria-label="Фотография товара">
+    {% include "includes/product_image.html" with image_class="product-editor-crop" preview=True %}
+    {% include "seller/includes/form_field.html" with field=form.image %}
+    <div class="errorlist" data-field-error="image"></div>
+    {% include "seller/includes/form_field.html" with field=form.image_zoom %}
+    <div class="errorlist" data-field-error="image_zoom"></div>
+    {% include "seller/includes/form_field.html" with field=form.image_x %}
+    <div class="errorlist" data-field-error="image_x"></div>
+    {% include "seller/includes/form_field.html" with field=form.image_y %}
+    <div class="errorlist" data-field-error="image_y"></div>
+    <button type="button" class="product-delete-cancel" data-reset-product-crop>Сбросить область</button>
+  </section>
+  <hr class="profile-editor-divider">
+  {% for field in form %}
+    {% if field.name != "image" and field.name != "image_zoom" and field.name != "image_x" and field.name != "image_y" %}
+      {% include "seller/includes/form_field.html" %}
+      <div class="errorlist" data-field-error="{{ field.name }}"></div>
+    {% endif %}
+  {% endfor %}
+  <div class="product-form-actions">
+    <button type="submit" class="seller-primary-button">Сохранить</button>
+    <button type="button" class="product-delete-cancel" data-close-product-editor>Отмена</button>
+  </div>
+</form>

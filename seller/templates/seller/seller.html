@@ -3,7 +3,7 @@
 
 {% block title %}Страница автора — MarketPlace{% endblock %}
 
-{% block page_styles %}<link href="{% static 'css/profile_editor.css' %}" rel="stylesheet"><link href="{% static 'css/seller.css' %}?v=shared-description-11" rel="stylesheet"><link href="{% static 'css/blog.css' %}?v=replies-3" rel="stylesheet">{% endblock %}
+{% block page_styles %}<link href="{% static 'css/profile_editor.css' %}" rel="stylesheet"><link href="{% static 'css/seller.css' %}?v=product-editor-crop-13" rel="stylesheet"><link href="{% static 'css/blog.css' %}?v=replies-3" rel="stylesheet">{% endblock %}
 
 {% block content %}
     <div class="topbar">
@@ -108,10 +108,16 @@
 {% include "seller/includes/delete_dialog.html" %}
 {% include "includes/delete_confirmation.html" with kind="Post" object_name="пост" subject="Пост" %}
 {% include "seller/includes/profile_editor.html" %}
+<dialog id="productEditor" class="profile-editor" aria-labelledby="productEditorTitle">
+  <h2 id="productEditorTitle">Изменить товар</h2>
+  <div id="productEditorContent"></div>
+</dialog>
 {% endif %}
 {% endblock %}
 
 {% block scripts %}
+{% if not public_mode %}<script src="{% static 'js/product_editor.js' %}?v=crop-1" defer></script>{% endif %}
+<script src="{% static 'js/product_delete.js' %}?v=delegated-2" defer></script>
 {% include "subscriptions/includes/unsubscribe_dialog.html" %}
 <script src="{% static 'js/subscriptions.js' %}?v=confirm-2" defer></script>
 {% include "includes/blog_view_tracking.html" %}
@@ -122,16 +128,7 @@
 <script src="{% static 'js/blog_text.js' %}" defer></script>
 <script>
     {% if not public_mode %}
-    const deleteDialog = document.getElementById("deleteProductDialog");
-    const deleteForm = document.getElementById("deleteProductForm");
-    document.querySelectorAll(".product-delete-trigger:not(.blog-delete-trigger)").forEach((button) => {
-      button.addEventListener("click", () => {
-        deleteForm.action = button.dataset.deleteUrl;
-        document.getElementById("deleteProductName").textContent = button.dataset.productName;
-        deleteDialog.showModal();
-      });
-    });
-    document.getElementById("cancelProductDelete").addEventListener("click", () => deleteDialog.close());
+
 
     {% endif %}
 

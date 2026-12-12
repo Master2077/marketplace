@@ -2,7 +2,7 @@
 {% load static favorite_tags %}
 
 {% block title %}{{ product.name }} — MarketPlace{% endblock %}
-{% block page_styles %}<link href="{% static 'css/product_detail.css' %}?v=description-3" rel="stylesheet">{% endblock %}
+{% block page_styles %}<link href="{% static 'css/product_detail.css' %}?v=description-3" rel="stylesheet">{% if perms.catalog.can_unpublish_product or perms.catalog.delete_product %}<link href="{% static 'css/seller.css' %}" rel="stylesheet">{% endif %}{% endblock %}
 {% block main_attributes %}class="product-page"{% endblock %}
 
 {% block content %}
@@ -14,11 +14,12 @@
       <span aria-hidden="true">←</span>
     </a>
   </div>
+  {% include "catalog/includes/product_moderation.html" %}
   <article class="product-panel" aria-labelledby="product-name">
     {% include "catalog/includes/product_author.html" %}
     <div class="product-purchase">
       {% if product.image %}
-      <img class="product-photo" src="{{ product.image.url }}" alt="{{ product.name }}">
+      {% include "includes/product_image.html" with image_class="product-photo" %}
       {% else %}
       <div class="product-photo product-photo-empty">Фото пока нет</div>
       {% endif %}
@@ -40,6 +41,7 @@
 {% endblock %}
 
 {% block scripts %}
+  {% if perms.catalog.delete_product %}<script src="{% static 'js/product_delete.js' %}?v=delegated-2" defer></script>{% endif %}
   <script src="{% static 'js/history_back.js' %}" defer></script>
   <script src="{% static 'js/product_description.js' %}" defer></script>
 {% endblock %}

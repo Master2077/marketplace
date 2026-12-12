@@ -1,0 +1,4 @@
+{% load l10n %}
+<span class="product-crop {{ image_class|default:'product-image' }}" style="--product-x: {{ product.image_x|unlocalize }}%; --product-y: {{ product.image_y|unlocalize }}%; --product-zoom: {{ product.image_zoom|unlocalize }}"{% if preview %} data-product-crop{% endif %}>
+  <img {% if product.image %}src="{{ product.image.url }}"{% else %}hidden{% endif %} alt="{{ product.name }}"{% if preview %} data-product-preview{% endif %}>
+</span>

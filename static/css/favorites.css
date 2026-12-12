@@ -59,36 +59,6 @@ main {
 }
 
 
-.favorites-tabs {
-  gap: 8px;
-  margin-bottom: 22px;
-  border-bottom: 1px solid #333;
-}
-
-
-.favorites-tabs .nav-link {
-  margin-bottom: -1px;
-  padding: 11px 15px;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  border-radius: 0;
-  background: transparent;
-  color: #bbb;
-}
-
-
-.favorites-tabs .nav-link:hover {
-  color: #fff;
-}
-
-
-.favorites-tabs .nav-link.active {
-  border-bottom-color: var(--red);
-  background: transparent;
-  color: #fff;
-}
-
-
 .seller-card {
   position: relative;
   display: block;

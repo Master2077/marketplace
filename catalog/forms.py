@@ -50,3 +50,14 @@ class ProductVisibilityForm(forms.ModelForm):
     class Meta:
         model = Product
         fields = ["is_active"]
+
+
+class ProductEditForm(ProductForm):
+    class Meta(ProductForm.Meta):
+        fields = [*ProductForm.Meta.fields, "image_zoom", "image_x", "image_y"]
+        widgets = {
+            **ProductForm.Meta.widgets,
+            "image_zoom": forms.NumberInput(attrs={"type": "range", "min": 1, "max": 3, "step": "0.01"}),
+            "image_x": forms.NumberInput(attrs={"type": "range", "min": 0, "max": 100, "step": "any"}),
+            "image_y": forms.NumberInput(attrs={"type": "range", "min": 0, "max": 100, "step": "any"}),
+        }

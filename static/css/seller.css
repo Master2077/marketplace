@@ -708,3 +708,8 @@ main {
 }
 
 .subscription-feedback { margin: 10px 0 0; color: #f07878; font-size: 14px; }
+
+.product-edit-trigger { display: block; width: 100%; padding: 8px 0 12px; margin-bottom: 12px; border: 0; border-bottom: 1px solid var(--border); background: transparent; color: var(--text); text-align: left; cursor: pointer; }
+.product-edit-trigger:hover { color: var(--accent); }
+#productEditor [data-field-error]:empty { display: none; }
+#productEditor button:disabled { opacity: .6; cursor: wait; }

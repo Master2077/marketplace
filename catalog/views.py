@@ -3,7 +3,11 @@ from django.contrib.auth import get_user_model
 from django.core.paginator import Paginator
 from urllib.parse import urlencode
 from seller.recent import get_recent_sellers
-from django.views.generic import DetailView, TemplateView
+from django.views.generic import DetailView, TemplateView, UpdateView
+from django.http import JsonResponse
+from django.template.loader import render_to_string
+from user_profile.access import AuthorRequiredMixin
+from .forms import ProductEditForm
 
 from .models import Product, Category
 
@@ -57,4 +61,29 @@ class ProductDetailView(DetailView):
         visible = Q(is_active=True)
         if self.request.user.is_authenticated:
             visible |= Q(owner=self.request.user)
+            if self.request.user.has_perm("catalog.can_unpublish_product") or self.request.user.has_perm("catalog.delete_product"):
+                visible = Q()
         return Product.objects.select_related("category", "owner__seller_profile", "owner__profile").filter(visible)
+
+
+class ProductUpdateView(AuthorRequiredMixin, UpdateView):
+    form_class = ProductEditForm
+    template_name = "catalog/includes/product_edit_form.html"
+    prefix = "product-edit"
+    http_method_names = ["get", "post"]
+
+    def get_queryset(self):
+        return Product.objects.filter(owner=self.request.user)
+
+    def get(self, request, *args, **kwargs):
+        self.object = self.get_object()
+        return JsonResponse({"html": render_to_string(self.template_name, {"form": self.get_form(), "product": self.object}, request=request)})
+
+    def form_invalid(self, form):
+        return JsonResponse({"errors": form.errors.get_json_data()}, status=400)
+
+    def form_valid(self, form):
+        self.object = form.save()
+        return JsonResponse({"card": render_to_string(
+            "seller/includes/product_card.html", {"product": self.object}, request=self.request,
+        )})

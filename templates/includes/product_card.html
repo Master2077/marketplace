@@ -2,7 +2,7 @@
           <article class="product-card">
             <div class="favorite-image-wrap">
             {% if product.image %}
-            <a href="{% url 'product_detail' product.slug %}"><img class="product-image" src="{{ product.image.url }}" alt="{{ product.name }}"></a>
+            <a href="{% url 'product_detail' product.slug %}">{% include "includes/product_image.html" with image_class="product-image" %}</a>
             {% endif %}
             {% if favorites_page %}{% favorite_heart product "product" %}{% endif %}
             </div>

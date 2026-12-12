@@ -1,6 +1,6 @@
 from django.db import models, router, transaction
 from django.db.models import PROTECT
-from django.core.validators import MinValueValidator
+from django.core.validators import MinValueValidator, MaxValueValidator
 from django.conf import settings
 
 from .uploads import product_image_path, product_background_path
@@ -31,6 +31,9 @@ class Product(models.Model):
     description = models.TextField("Описание")
     image = models.ImageField("Картинка", upload_to=product_image_path, max_length=500)
     background = models.ImageField("Фон страницы товара", upload_to=product_background_path, max_length=500, blank=True)
+    image_x = models.FloatField("По горизонтали", default=50, validators=[MinValueValidator(0), MaxValueValidator(100)])
+    image_y = models.FloatField("По вертикали", default=50, validators=[MinValueValidator(0), MaxValueValidator(100)])
+    image_zoom = models.FloatField("Масштаб", default=1, validators=[MinValueValidator(1), MaxValueValidator(3)])
     stock = models.PositiveIntegerField("Количество", default=0)
     created_at = models.DateTimeField("Дата публикации", auto_now_add=True)
     updated_at = models.DateTimeField("Изменено", auto_now=True)
@@ -76,6 +79,7 @@ class Product(models.Model):
         verbose_name_plural = "Товары"
         ordering = ["-price"]
         db_table = "products"
+        permissions = [("can_unpublish_product", "Может отменять публикацию продукта")]
 
     def __str__(self):
         return self.name
