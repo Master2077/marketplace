@@ -5,10 +5,12 @@
   let item;
   let busy = false;
   let previewUrl;
+  /** Освобождает временный адрес выбранной фотографии, чтобы не удерживать файл в памяти. */
   function clearPreview() {
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     previewUrl = undefined;
   }
+  /** Применяет значения ползунков к предпросмотру фотографии товара. */
   function updateCrop() {
     const form = content.querySelector("form");
     const crop = content.querySelector("[data-product-crop]");
@@ -17,6 +19,7 @@
       crop.style.setProperty(variable, form.elements.namedItem(`product-edit-${field}`).value + suffix);
     }
   }
+  /** Возвращает фотографию товара в центр и устанавливает масштаб 1. */
   function resetCrop() {
     const form = content.querySelector("form");
     for (const [field, value] of [["image_x", 50], ["image_y", 50], ["image_zoom", 1]]) form.elements.namedItem(`product-edit-${field}`).value = value;

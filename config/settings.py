@@ -168,3 +168,14 @@ DEFAULT_FROM_EMAIL = os.getenv("EMAIL_HOST_USER")
 LOGIN_URL = "login"
 
 EMAIL_CONFIRMATION_MAX_AGE = 30 * 60
+
+# Общий кэш для процессов Django. Redis запускается отдельно от приложения.
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.redis.RedisCache",
+        "LOCATION": os.getenv("REDIS_URL", "redis://127.0.0.1:6379/0"),
+        "KEY_PREFIX": "marketplace",
+        "TIMEOUT": 300,
+        "OPTIONS": {"socket_connect_timeout": 3, "socket_timeout": 3},
+    },
+}

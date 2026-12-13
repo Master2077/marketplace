@@ -1,5 +1,6 @@
 (() => {
   const initializedVideos = new WeakSet();
+  /** Один раз подключает управление видео и размытым фоном к указанной обложке. */
   function initializeMedia(container) {
     const main = container.querySelector("video.cover-main");
     const blur = container.querySelector("canvas.cover-blur");
@@ -12,6 +13,7 @@
     let frameRequest = null;
     let lastFrameTime = -Infinity;
     const videoFrames = typeof main.requestVideoFrameCallback === "function";
+    /** Рисует уменьшенный кадр основного видео на canvas для размытого фона. */
     function drawFrame() {
       if (!context || main.readyState < 2 || !main.videoWidth) return;
       const scale = Math.min(1, 480 / Math.max(main.videoWidth, main.videoHeight));
@@ -23,6 +25,7 @@
       }
       context.drawImage(main, 0, 0, width, height);
     }
+    /** Отменяет ожидающий кадр фона и сбрасывает время последнего обновления. */
     function stopFrames() {
       lastFrameTime = -Infinity;
       if (frameRequest === null) return;
@@ -30,8 +33,10 @@
       else cancelAnimationFrame(frameRequest);
       frameRequest = null;
     }
+    /** Поддерживает один цикл обновления фона и не запускает его для остановленного видео. */
     function scheduleFrame() {
       if (frameRequest !== null || main.paused || main.ended) return;
+      /** Обновляет фон не чаще примерно 30 раз в секунду и планирует следующий кадр. */
       const update = (now) => {
         frameRequest = null;
         // Размытый фон не требует частоты исходного видео (например, 60 FPS).
@@ -114,6 +119,7 @@
   const savedContent = preview.innerHTML;
   let objectUrl = null;
 
+  /** Переключает редактор между аватаром и обложкой, останавливая скрытый предпросмотр. */
   function showPanel(cover) {
     avatarPanel.hidden = cover;
     coverPanel.hidden = !cover;
@@ -127,6 +133,7 @@
     }
   }
 
+  /** Показывает ошибку обложки и не даёт отправить форму с неподходящим файлом. */
   function reportError(message) {
     input.setCustomValidity(message);
     error.textContent = message;

@@ -1,6 +1,7 @@
 (() => {
   const confirmation = document.getElementById("unsubscribeDialog");
   let pending = null;
+  /** Меняет подписку через сервер и обновляет кнопку и количество подписчиков. */
   async function save(form) {
       const button = form.querySelector("button");
       const feedback = form.querySelector(".subscription-feedback");

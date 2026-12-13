@@ -1,10 +1,10 @@
+from common.service_responses import service_errors
+from .services import update_subscription
 from blog.queries import posts_with_activity
-from django.contrib.auth import get_user_model
 from django.core.paginator import Paginator
 from django.http import JsonResponse
 from django.db.models import Q
 from urllib.parse import urlencode
-from django.shortcuts import get_object_or_404
 from django.views import View
 from django.views.generic import TemplateView
 from blog.models import BlogPost
@@ -13,9 +13,11 @@ from .models import AuthorSubscription
 
 
 class SubscriptionsView(TemplateView):
+    """Показывает любимых авторов и ленты их опубликованных товаров и постов."""
     template_name = "subscriptions/subscriptions.html"
 
     def get_context_data(self, **kwargs):
+        """Готовит подписки текущего аккаунта, поиск и отдельную пагинацию товаров и блога."""
         context = super().get_context_data(**kwargs)
         query = self.request.GET.get("q", "").strip()
         following = AuthorSubscription.objects.none()
@@ -55,18 +57,14 @@ class SubscriptionsView(TemplateView):
 
 
 class SubscriptionUpdateView(View):
+    """Обрабатывает подписку и отписку через POST."""
+    @service_errors
     def post(self, request, pk):
+        """Проверяет вход и действие, затем возвращает результат сервиса в JSON."""
         if not request.user.is_authenticated:
             return JsonResponse({"error": "Войдите в аккаунт, чтобы подписаться на автора."}, status=401)
         action = request.POST.get("action")
         if action not in ("subscribe", "unsubscribe"):
             return JsonResponse({"error": "Некорректное действие."}, status=400)
-        if pk == request.user.pk:
-            return JsonResponse({"error": "Нельзя подписаться на самого себя."}, status=400)
-        if action == "subscribe":
-            author = get_object_or_404(get_user_model(), pk=pk, is_active=True, is_author=True)
-            AuthorSubscription.objects.get_or_create(user=request.user, author=author)
-        else:
-            AuthorSubscription.objects.filter(user=request.user, author_id=pk).delete()
-        count = AuthorSubscription.objects.filter(author_id=pk, user__is_active=True).count()
-        return JsonResponse({"subscribed": action == "subscribe", "subscribers_count": count})
+        result = update_subscription(request.user, pk, action)
+        return JsonResponse(result)

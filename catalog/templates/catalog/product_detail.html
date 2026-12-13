@@ -32,9 +32,9 @@
         {% endif %}
       </div>
       </div>
-      <button class="product-buy" type="button" aria-describedby="purchase-note" {% if not product.stock %}disabled{% endif %}>Купить</button>
+      {% include "orders/includes/add_button.html" with button_class="product-buy" %}
       <div class="product-detail-favorite">{% if product.is_active %}{% favorite_heart product "product" %}{% endif %}</div>
-      <p class="purchase-note" id="purchase-note">{% if product.stock %}Оформление покупки пока недоступно.{% else %}Нет в наличии.{% endif %}</p>
+      <p class="purchase-note" id="purchase-note">{% if product.stock %}Кнопка «Купить» добавляет товар в корзину.{% else %}Нет в наличии.{% endif %}</p>
     </div>
     {% include "catalog/includes/product_description.html" %}
   </article>

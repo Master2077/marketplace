@@ -1,0 +1,12 @@
+<div class="cart-item" data-cart-update="{% url 'cart_update' item.pk %}">
+  <input class="item-check" type="checkbox" {% if item.is_selected %}checked{% endif %} {% if not item.available %}disabled{% endif %} aria-label="Выбрать {{ product.name }}">
+  {% include "includes/product_image.html" with image_class="product-image" %}
+  <div><p class="product-title">{% if product.is_active %}<a href="{% url 'product_detail' product.slug %}">{{ product.name }}</a>{% else %}{{ product.name }}{% endif %}</p><p class="product-description">{% if item.available %}В наличии{% else %}Недоступен в указанном количестве{% endif %} · {{ product.price|floatformat:2 }} ₽ за шт.</p></div>
+  <div class="quantity-control">
+    <button type="button" class="qty-minus" data-cart-action="decrease" {% if item.quantity <= 1 %}disabled{% endif %} aria-label="Уменьшить количество {{ product.name }}">−</button>
+    <span class="quantity-value">{{ item.quantity }}</span>
+    <button type="button" class="qty-plus" data-cart-action="increase" {% if not item.available or item.quantity >= product.stock %}disabled{% endif %} aria-label="Увеличить количество {{ product.name }}">+</button>
+  </div>
+  <div class="item-price">{{ item.total|floatformat:2 }} ₽</div>
+  <button class="remove-btn" type="button" data-cart-action="remove" aria-label="Удалить {{ product.name }} из корзины"><i class="bi bi-trash3"></i></button>
+</div>

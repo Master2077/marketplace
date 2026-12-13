@@ -2,7 +2,7 @@ from urllib.parse import urlsplit
 
 from django import forms
 from common.forms import IMAGE_ACCEPT
-from django.db import transaction
+from .services import save_seller_profile
 from user_profile.forms import ProfileForm
 
 from .models import SellerProfile, SOCIAL_NETWORKS
@@ -10,6 +10,7 @@ from .cover_validation import validate_cover
 
 
 class SellerProfileForm(forms.ModelForm):
+    """Редактирует общий профиль вместе с доступными автору обложкой и соцсетями."""
     display_name = ProfileForm.base_fields["display_name"]
     nickname = ProfileForm.base_fields["nickname"]
     description = ProfileForm.base_fields["description"]
@@ -19,6 +20,7 @@ class SellerProfileForm(forms.ModelForm):
     avatar_zoom = ProfileForm.base_fields["avatar_zoom"]
 
     class Meta:
+        """Задаёт модель, редактируемые поля и элементы формы."""
         model = SellerProfile
         fields = ["avatar", "avatar_x", "avatar_y", "avatar_zoom", "cover", "display_name", "nickname", "description", "youtube", "telegram", "twitch", "vk"]
         widgets = {
@@ -31,6 +33,7 @@ class SellerProfileForm(forms.ModelForm):
         }
 
     def __init__(self, *args, **kwargs):
+        """Заполняет общие поля из UserProfile и настраивает элементы редактора."""
         super().__init__(*args, **kwargs)
         self.common_profile = self.instance.user.profile
         for name in ProfileForm.base_fields:
@@ -44,6 +47,7 @@ class SellerProfileForm(forms.ModelForm):
             self.fields[field].widget.attrs["placeholder"] = f"Ссылка на ваш {label}"
 
     def clean(self):
+        """Проверяет, что ссылки ведут на разрешённые домены соответствующих социальных сетей."""
         data = super().clean()
         for field, label, _, domains in SOCIAL_NETWORKS:
             if not data.get(field):
@@ -57,17 +61,15 @@ class SellerProfileForm(forms.ModelForm):
         return data
 
     def clean_cover(self):
+        """Проверяет новую обложку и запоминает, является она изображением или видео."""
         cover = self.cleaned_data.get("cover")
         if cover and not getattr(cover, "_committed", False):
             self.instance.cover_kind = validate_cover(cover)
         return cover
 
-    @transaction.atomic
     def save(self, commit=True):
+        """Передаёт оба профиля сервису для совместного сохранения; commit=False не поддерживается."""
         if not commit:
             raise ValueError("Составная форма профиля сохраняется только с commit=True.")
-        profile = super().save(commit=True)
-        for name in ProfileForm.base_fields:
-            setattr(self.common_profile, name, self.cleaned_data[name])
-        self.common_profile.save()
-        return profile
+        profile = super().save(commit=False)
+        return save_seller_profile(profile.user, profile, self.common_profile, self.cleaned_data)

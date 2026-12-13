@@ -17,13 +17,16 @@
   let selected = null;
   let busy = false;
   const feedback = document.getElementById("favoriteFeedback");
+  /** Показывает ошибку операции с комментариями, не перезагружая страницу. */
   function error(message) { feedback.textContent = message; feedback.hidden = false; }
+  /** Выполняет запрос и проверяет, что сервер вернул HTML ветки комментариев. */
   async function send(url, options = {}) {
     const response = await fetch(url, {credentials: "same-origin", ...options, headers: {Accept: "application/json", ...options.headers}});
     const result = await response.json().catch(() => ({error: "Не удалось выполнить действие. Обновите страницу и попробуйте ещё раз."}));
     if (!response.ok || !result.html) throw new Error(result.error || "Не удалось выполнить действие.");
     return result;
   }
+  /** Обновляет одну ветку и счётчики, при необходимости прокручивая к новой реплике. */
   function apply(result, focusId) {
     const template = document.createElement("template");
     template.innerHTML = result.html;

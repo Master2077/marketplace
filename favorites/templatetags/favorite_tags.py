@@ -6,6 +6,7 @@ register = template.Library()
 
 @register.inclusion_tag("favorites/includes/heart.html", takes_context=True)
 def favorite_heart(context, item, kind):
+    """Рисует сердце и один раз за запрос загружает ID избранного текущего аккаунта."""
     request = context["request"]
     cache = getattr(request, "_favorite_ids", None)
     if cache is None:

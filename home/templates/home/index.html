@@ -3,7 +3,7 @@
 
 {% block title %}Маркетплейс{% endblock %}
 
-{% block page_styles %}<link href="{% static 'css/recent_sellers.css' %}" rel="stylesheet"><link href="{% static 'css/index.css' %}?v=search-width-2" rel="stylesheet"><link href="{% static 'css/blog.css' %}?v=replies-3" rel="stylesheet">{% endblock %}
+{% block page_styles %}<link href="{% static 'css/recent_sellers.css' %}" rel="stylesheet"><link href="{% static 'css/index.css' %}?v=search-width-2" rel="stylesheet"><link href="{% static 'css/blog.css' %}?v=replies-3" rel="stylesheet"><link href="{% static 'css/subscriptions.css' %}?v=search-2" rel="stylesheet">{% endblock %}
 
 {% block content %}
     <div class="topbar">
@@ -16,7 +16,7 @@
         data-bs-target="#favoritesPanel"
         aria-controls="favoritesPanel"
       >
-        ♡ Любимые продавцы
+        ♡ Подписки
       </button>
     </div>
 
@@ -47,34 +47,22 @@
     aria-labelledby="favoritesPanelLabel"
   >
     <div class="offcanvas-header">
-      <h2 class="offcanvas-title fs-5" id="favoritesPanelLabel">Любимые продавцы</h2>
+      <h2 class="offcanvas-title fs-5" id="favoritesPanelLabel">Подписки</h2>
       <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Закрыть"></button>
     </div>
 
     <div class="offcanvas-body">
-      <a class="favorite-seller" href="#">
-        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&q=80" alt="">
-        <span>
-          <span class="favorite-seller-name d-block">Анастасия</span>
-          <span class="favorite-seller-caption d-block">Одежда и аксессуары</span>
-        </span>
-      </a>
-
-      <a class="favorite-seller" href="#">
-        <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=160&q=80" alt="">
-        <span>
-          <span class="favorite-seller-name d-block">ГаджетМаркет</span>
-          <span class="favorite-seller-caption d-block">Электроника</span>
-        </span>
-      </a>
-
-      <a class="favorite-seller" href="#">
-        <img src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=160&q=80" alt="">
-        <span>
-          <span class="favorite-seller-name d-block">Дом и уют</span>
-          <span class="favorite-seller-caption d-block">Товары для дома</span>
-        </span>
-      </a>
+      <div class="subscriptions-list">
+        {% for subscription in home_subscriptions %}
+          {% include "home/includes/seller_link.html" with author=subscription.author profile=subscription.author.profile only %}
+        {% empty %}
+          {% if request.user.is_authenticated %}
+            <p>Здесь пока пусто... Подпишитесь на своих любимых авторов и начинайте следить за их творчеством!</p>
+          {% else %}
+            <p><a href="{% url 'login' %}?next={{ request.path|urlencode }}">Войдите в аккаунт</a>, чтобы увидеть свои подписки.</p>
+          {% endif %}
+        {% endfor %}
+      </div>
     </div>
   </div>
 {% endblock %}

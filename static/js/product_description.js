@@ -4,6 +4,7 @@
   const text = document.getElementById("product-description");
   const button = document.querySelector(".product-description-more");
   if (!photo || !about || !text || !button) return;
+  /** Ограничивает блок описания высотой изображения и проверяет необходимость прокрутки. */
   function measure() {
     const mobile = window.matchMedia("(max-width: 991px)").matches;
     const height = photo.getBoundingClientRect().height;

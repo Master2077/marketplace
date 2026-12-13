@@ -8,9 +8,11 @@ from seller.models import SellerProfile, avatar_upload_path, cover_upload_path
 
 
 class Command(BaseCommand):
+    """Переносит существующие медиафайлы в структуру папок с ID."""
     help = "Перенести изображения товаров и аватары в папки с ID и обновить фикстуру каталога."
 
     def handle(self, *args, **options):
+        """Обновляет пути и фикстуру, удаляя старые файлы только после успешного переноса."""
         copied, obsolete = [], []
         try:
             with transaction.atomic():

@@ -8,6 +8,7 @@
   let requested = active;
   let switching = false;
 
+  /** Анимирует только панели товаров и блога, не пересоздавая шапку и видеоплеер. */
   async function select(index) {
     requested = index;
     if (switching || index === active) return;

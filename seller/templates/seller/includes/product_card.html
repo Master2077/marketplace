@@ -33,6 +33,6 @@
       <p class="product-description">{{ product.description|truncatechars:100 }}</p>
       <div class="product-bottom"><span class="product-price">{{ product.price|floatformat:2 }} ₽</span></div>
     </a>
-    {% if product.is_active %}<div class="product-purchase-row"><button class="btn buy-button" type="button">Купить</button>{% favorite_heart product "product" %}</div>{% endif %}
+    {% if product.is_active %}<div class="product-purchase-row">{% include "orders/includes/add_button.html" %}{% favorite_heart product "product" %}</div>{% endif %}
   </article>
 </div>

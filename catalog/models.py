@@ -7,21 +7,25 @@ from .uploads import product_image_path, product_background_path
 
 
 class Category(models.Model):
+    """Хранит название и описание категории товаров."""
     name = models.CharField("Категория", max_length=30, unique=True)
     description = models.TextField("Описание")
 
     class Meta:
+        """Задаёт дополнительные настройки модели для Django и базы данных."""
         verbose_name = "Категория"
         verbose_name_plural = "Категории"
         ordering = ["name"]
         db_table = "category"
 
     def __str__(self):
+        """Возвращает читаемое обозначение записи для админки и списков."""
         return self.name
 
 
 
 class Product(models.Model):
+    """Хранит товар, его владельца, цену, остаток, изображения и статус публикации."""
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="products",
         verbose_name="Автор", null=True, blank=True,
@@ -47,6 +51,7 @@ class Product(models.Model):
 
     def save(self, *args, **kwargs):
         # Сначала получаем ID; только затем ImageField записывает новые файлы.
+        """Сначала получает ID нового товара, затем сохраняет файлы в папку с этим ID."""
         files = {name: getattr(self, name) for name in ("image", "background")}
         pending = {name: field.name for name, field in files.items() if field and not field._committed}
         if not self._state.adding or not pending:
@@ -75,6 +80,7 @@ class Product(models.Model):
             raise
 
     class Meta:
+        """Задаёт дополнительные настройки модели для Django и базы данных."""
         verbose_name = "Товар"
         verbose_name_plural = "Товары"
         ordering = ["-price"]
@@ -82,4 +88,5 @@ class Product(models.Model):
         permissions = [("can_unpublish_product", "Может отменять публикацию продукта")]
 
     def __str__(self):
+        """Возвращает читаемое обозначение записи для админки и списков."""
         return self.name

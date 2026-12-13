@@ -23,6 +23,7 @@ def queue_view_notifications(post):
 
 
 def send_view_notification(notification_id):
+    """Отправляет ещё не отправленное письмо о просмотрах; при ошибке оставляет возможность повтора."""
     try:
         with transaction.atomic():
             notification = PostMilestoneNotification.objects.select_for_update().filter(pk=notification_id).first()

@@ -1,8 +1,10 @@
+from catalog.cache import get_author_counts
+from .services.profiles import save_profile
 from django.contrib.auth import login, logout
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import LoginView as DjangoLoginView
 from django.http import JsonResponse, HttpResponseRedirect
-from django.db import IntegrityError, transaction
+from django.db import IntegrityError
 from django.db.models.functions import Lower, Trim
 from users.models import CustomUser
 from django.urls import reverse_lazy
@@ -12,29 +14,34 @@ from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
 from .forms import LoginForm, RegistrationForm, LogoutForm, ProfileForm
 from .email_confirmation import (SESSION_KEY, current_code, send_registration_code, verify_registration_code, resend_wait_seconds)
-from .emails import send_welcome_email
+from .services.registration import complete_registration
+from common.services import ServiceError
 from favorites.models import FavoriteProduct, FavoritePost
 from subscriptions.models import AuthorSubscription
 
 
 class LoginView(DjangoLoginView):
+    """Выполняет вход и поддерживает обычную форму и ответы для JavaScript."""
     template_name = "user_profile/login.html"
     next_page = "user_profile"
     authentication_form = LoginForm
 
     def form_valid(self, form):
+        """Выполняет вход Django и возвращает адрес перехода в подходящем формате."""
         response = super().form_valid(form)
         if self.request.headers.get("Accept") == "application/json":
             return JsonResponse({"redirect_url": response.url})
         return response
 
     def form_invalid(self, form):
+        """Возвращает ошибки входа как JSON для JavaScript или как обычную страницу."""
         if self.request.headers.get("Accept") == "application/json":
             return JsonResponse({"errors": form.errors.get_json_data()}, status=400)
         return super().form_invalid(form)
 
 
 class ProfileView(LoginRequiredMixin, FormView):
+    """Показывает личный профиль, его статистику и редактор внешнего вида."""
     login_url = "login"
     template_name = "user_profile/profile.html"
     form_class = ProfileForm
@@ -42,15 +49,18 @@ class ProfileView(LoginRequiredMixin, FormView):
     success_url = reverse_lazy("user_profile")
 
     def get_form_kwargs(self):
+        """Привязывает редактор только к профилю вошедшего пользователя."""
         kwargs = super().get_form_kwargs()
         kwargs["instance"] = self.request.user.profile
         return kwargs
 
     def form_valid(self, form):
-        form.save()
+        """Сохраняет общий профиль через сервис и возвращает на его страницу."""
+        save_profile(self.request.user, form.save(commit=False))
         return super().form_valid(form)
 
     def get_context_data(self, **kwargs):
+        """Добавляет счётчики пользователя и отдельную статистику автора, если у него есть этот статус."""
         context = super().get_context_data(**kwargs)
         context["profile"] = self.request.user.profile
         context["profile_form"] = context["form"]
@@ -62,7 +72,7 @@ class ProfileView(LoginRequiredMixin, FormView):
         )
         if user.is_author:
             context.update(
-                subscribers_count=AuthorSubscription.objects.filter(author=user, user__is_active=True).count(),
+                subscribers_count=get_author_counts([user.pk])[user.pk]["subscriber_count"],
                 likes_count=FavoriteProduct.objects.filter(product__owner=user).exclude(user=user).count()
                 + FavoritePost.objects.filter(post__author=user).exclude(user=user).count(),
             )
@@ -71,6 +81,7 @@ class ProfileView(LoginRequiredMixin, FormView):
 
 @method_decorator(never_cache, name="dispatch")
 class RegisterView(FormView):
+    """Управляет пятью шагами регистрации с подтверждением почты до создания аккаунта."""
     template_name = "user_profile/register.html"
     form_class = RegistrationForm
     success_url = reverse_lazy("user_profile")
@@ -83,17 +94,20 @@ class RegisterView(FormView):
     )
 
     def get(self, request, *args, **kwargs):
+        """Показывает регистрацию либо выдаёт свежий CSRF-токен для следующего запроса формы."""
         if request.headers.get("X-Registration-CSRF") == "refresh":
             return JsonResponse({"csrf_token": get_token(request)})
         return super().get(request, *args, **kwargs)
 
     def get_context_data(self, **kwargs):
+        """Разбивает поля формы по шагам и сообщает о необходимости начать регистрацию заново."""
         context = super().get_context_data(**kwargs)
         context["steps"] = [{"title": title, "fields": [context["form"][name] for name in names]} for title, names in self.steps]
         context["registration_restart"] = self.request.session.pop("registration_restart", False)
         return context
 
     def post(self, request, *args, **kwargs):
+        """Проверяет выбранный шаг, отправляет или проверяет код; обычный POST заменяет переходом GET."""
         if request.headers.get("Accept") != "application/json":
             # Пошаговая форма работает через JS. Обычный POST (в том числе
             # из старой вкладки) не должен оставлять POST-документ в истории.
@@ -132,20 +146,18 @@ class RegisterView(FormView):
         return super().post(request, *args, **kwargs)
 
     def form_invalid(self, form):
+        """Возвращает ошибки регистрации в формате, который ожидает форма."""
         if self.request.headers.get("Accept") == "application/json":
             return JsonResponse({"errors": form.errors.get_json_data()}, status=400)
         return super().form_invalid(form)
 
     def form_valid(self, form):
+        """Создаёт аккаунт через сервис, обрабатывает занятую почту и выполняет вход."""
         try:
-            with transaction.atomic():
-                state = current_code(self.request, form.cleaned_data["email"], lock=True)
-                if state is None or not state.verified:
-                    form.add_error("confirmation_code", "Подтвердите почту: введите действующий код из письма.")
-                    return self.form_invalid(form)
-                user = form.save()
-                state.delete()
-                transaction.on_commit(lambda: send_welcome_email(user.email))
+            user = complete_registration(self.request.session, form.save(commit=False), form.cleaned_data["display_name"])
+        except ServiceError as error:
+            form.add_error("confirmation_code", str(error))
+            return self.form_invalid(form)
         except IntegrityError:
             # Другой запрос мог занять email между проверкой и сохранением.
             email = form.cleaned_data.get("email")
@@ -161,10 +173,12 @@ class RegisterView(FormView):
 
 
 class LogoutView(FormView):
+    """Принимает выход из аккаунта только через POST с защитой CSRF."""
     http_method_names = ["post", "options"]
     form_class = LogoutForm
     success_url = reverse_lazy("home")
 
     def form_valid(self, form):
+        """Завершает текущую сессию входа и возвращает на главную."""
         logout(self.request)
         return super().form_valid(form)

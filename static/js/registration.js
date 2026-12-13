@@ -13,6 +13,7 @@
   const resendTimer = document.getElementById("registrationResendTimer");
   let resendDeadline = 0;
   let resendInterval;
+  /** Обновляет оставшееся время и блокирует повторную отправку до окончания ожидания. */
   function updateResendTimer() {
     const seconds = Math.max(0, Math.ceil((resendDeadline - Date.now()) / 1000));
     resend.disabled = busy || seconds > 0;
@@ -20,6 +21,7 @@
     resendTimer.textContent = seconds ? `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}` : "";
     if (!seconds) { clearInterval(resendInterval); resendInterval = undefined; }
   }
+  /** Устанавливает таймер по ответу сервера, заменяя предыдущий интервал обновления. */
   function syncResendTimer(data) {
     if (!Number.isFinite(data.resend_wait)) return;
     resendDeadline = Date.now() + Math.max(0, data.resend_wait) * 1000;
@@ -27,6 +29,7 @@
     resendInterval = setInterval(updateResendTimer, 250);
     updateResendTimer();
   }
+  /** Показывает текущий шаг регистрации и соответствующие кнопки навигации. */
   function render() {
     panels.forEach((panel, index) => { panel.hidden = index !== current; panel.inert = index !== current; });
     back.hidden = current === 0;
@@ -34,11 +37,13 @@
     next.textContent = current === panels.length - 1 ? "Создать аккаунт" : "Продолжить";
     progress.textContent = `Шаг ${current + 1} из ${panels.length}`;
   }
+  /** Блокирует переходы на время запроса, сохраняя ограничение повторной отправки кода. */
   function lock(value) {
     busy = value;
     [next, back, skip].forEach(button => { button.disabled = value; });
     updateResendTimer();
   }
+  /** Плавно переключает шаг регистрации и переводит фокус на первое поле. */
   async function move(target) {
     if (target === current) return;
     const direction = target > current ? -1 : 1;
@@ -55,11 +60,13 @@
     ], {duration: 180, easing: "ease-out"}).finished;
     panels[current].querySelector("input")?.focus();
   }
+  /** Убирает прошлые сообщения и отметки ошибочных полей перед новой попыткой. */
   function clearErrors() {
     general.textContent = "";
     form.querySelectorAll("[data-errors-for]").forEach(box => { box.textContent = ""; });
     form.querySelectorAll("[aria-invalid]").forEach(field => field.removeAttribute("aria-invalid"));
   }
+  /** Показывает ошибки под полями и открывает шаг с первым неверным значением. */
   async function errors(messages) {
     for (const [name, items] of Object.entries(messages)) {
       const field = form.elements.namedItem(name);
@@ -73,6 +80,7 @@
       panels[target].querySelector('[aria-invalid="true"]')?.focus();
     }
   }
+  /** Получает свежий CSRF-токен и отправляет данные регистрации с текущими cookie. */
   async function submitRegistration(body, headers) {
     // Токен мог смениться после входа в другой вкладке или возврата назад.
     // Получаем его с сервера: это работает также с HttpOnly и CSRF в сессии.

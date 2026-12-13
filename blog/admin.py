@@ -8,6 +8,7 @@ from .models import BlogPost
 
 @admin.register(BlogPost)
 class BlogPostAdmin(admin.ModelAdmin):
+    """Настраивает просмотр и фильтрацию постов в админке Django."""
     formfield_overrides = {
         models.ImageField: {
             "form_class": RestrictedImageField,

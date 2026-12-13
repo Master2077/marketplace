@@ -10,9 +10,11 @@ class ContactMessage(models.Model):
     created_at = models.DateTimeField("Отправлено", auto_now_add=True)
 
     class Meta:
+        """Задаёт дополнительные настройки модели для Django и базы данных."""
         verbose_name = "Сообщение с формы"
         verbose_name_plural = "Сообщения с формы"
         ordering = ["-created_at"]
 
     def __str__(self):
+        """Возвращает читаемое обозначение записи для админки и списков."""
         return f"{self.name} <{self.email}>"

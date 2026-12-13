@@ -11,5 +11,5 @@
             <p class="product-seller">Категория: {{ product.category.name }}</p>
             <p class="product-seller">{{ product.description|truncatechars:100 }}</p>
             <div class="product-price">{{ product.price|floatformat:2 }} ₽</div>
-            <div class="product-purchase-row"><button class="btn buy-button" type="button">Купить</button>{% if not favorites_page %}{% favorite_heart product "product" %}{% endif %}</div>
+            <div class="product-purchase-row">{% include "orders/includes/add_button.html" %}{% if not favorites_page %}{% favorite_heart product "product" %}{% endif %}</div>
           </article>

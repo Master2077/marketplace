@@ -12,12 +12,15 @@ from catalog.uploads import product_background_path, product_image_path
 
 
 class Command(BaseCommand):
+    """Назначает владельца товарам фикстуры и переносит связанные изображения."""
     help = "Привязать товары из catalog_fixture.json к пользователю, перенести изображения и обновить фикстуру."
 
     def add_arguments(self, parser):
+        """Объявляет обязательный параметр --username с логином существующего пользователя."""
         parser.add_argument("--username", required=True)
 
     def handle(self, *args, **options):
+        """Проверяет владельца, переносит файлы и обновляет фикстуру; очищает копии при ошибке."""
         try:
             owner = get_user_model().objects.get_by_natural_key(options["username"])
         except get_user_model().DoesNotExist as exc:

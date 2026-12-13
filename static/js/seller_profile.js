@@ -10,12 +10,14 @@ const savedAvatar = avatarPreview.src;
 let avatarPreviewUrl = null;
 let drag = null;
 
+/** Применяет положение и масштаб аватара к предпросмотру, не изменяя исходный файл. */
 function renderAvatarCrop() {
   avatarCrop.style.setProperty("--avatar-x", `${cropX.value}%`);
   avatarCrop.style.setProperty("--avatar-y", `${cropY.value}%`);
   avatarCrop.style.setProperty("--avatar-zoom", cropZoom.value);
 }
 
+/** Возвращает аватар в центр и устанавливает исходный масштаб. */
 function resetAvatarCrop() {
   cropX.value = 50;
   cropY.value = 50;
@@ -40,11 +42,13 @@ avatarCrop.addEventListener("pointerdown", (event) => {
 });
 avatarCrop.addEventListener("pointermove", (event) => {
   if (!drag || drag.pointer !== event.pointerId) return;
+  /** Ограничивает положение аватара диапазоном от 0 до 100 процентов. */
   const clamp = (value) => Math.min(100, Math.max(0, value));
   if (drag.overflowX > 0) cropX.value = clamp(drag.x - (event.clientX - drag.startX) / drag.overflowX * 100);
   if (drag.overflowY > 0) cropY.value = clamp(drag.y - (event.clientY - drag.startY) / drag.overflowY * 100);
   renderAvatarCrop();
 });
+/** Завершает перетаскивание и освобождает захваченный указатель мыши или касания. */
 function stopAvatarDrag(event) {
   if (drag?.pointer !== event.pointerId) return;
   drag = null;

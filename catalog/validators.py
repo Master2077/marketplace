@@ -8,6 +8,7 @@ FORBIDDEN_PRODUCT_WORDS = (
 
 
 def validate_product_text(value):
+    """Отклоняет текст с запрещёнными сочетаниями букв независимо от регистра."""
     text = value.casefold()
     found = [word for word in FORBIDDEN_PRODUCT_WORDS if word in text]
     if found:

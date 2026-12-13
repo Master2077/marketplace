@@ -3,6 +3,7 @@
     const text = block.querySelector(".blog-post-text");
     const button = block.querySelector(".blog-text-toggle");
     if (!text || !button) return;
+    /** Показывает кнопку раскрытия, только если текст занимает больше шести строк. */
     function measure() {
       if (!text.getBoundingClientRect().width) return;
       const limit = parseFloat(getComputedStyle(text).lineHeight) * 6;

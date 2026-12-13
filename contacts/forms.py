@@ -7,6 +7,7 @@ class ContactForm(forms.ModelForm):
     """Форма обратной связи на странице «Контакты»."""
 
     class Meta:
+        """Задаёт модель, редактируемые поля и элементы формы."""
         model = ContactMessage
         fields = ["name", "email", "message"]
         widgets = {

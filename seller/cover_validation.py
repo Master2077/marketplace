@@ -8,6 +8,7 @@ from PIL import Image, UnidentifiedImageError
 
 
 def validate_cover(upload):
+    """Проверяет обложку до 100 МБ: допустимое изображение или читаемое видео не длиннее 30 секунд."""
     if upload.size > 100 * 1024 * 1024:
         raise ValidationError("Обложка должна быть не больше 100 МБ.")
     extension = Path(upload.name).suffix.lower()
@@ -52,4 +53,5 @@ def validate_cover(upload):
             raise ValidationError("Длительность видео должна быть не больше 30 секунд.")
         return "video"
     finally:
+        # Проверка прочитала файл; возвращаем указатель в начало для последующего сохранения.
         upload.seek(0)

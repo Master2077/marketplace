@@ -4,10 +4,12 @@ from django.db import transaction
 
 
 class Command(BaseCommand):
+    """Создаёт или обновляет группу модераторов продуктов с двумя заданными правами."""
     help = "Создать группу «Модератор продуктов» с правами снятия с публикации и удаления товаров."
 
     @transaction.atomic
     def handle(self, *args, **options):
+        """Назначает группе снятие публикации и удаление товаров без автоматического добавления пользователей."""
         permissions = list(Permission.objects.filter(
             content_type__app_label="catalog", content_type__model="product",
             codename__in=["can_unpublish_product", "delete_product"],

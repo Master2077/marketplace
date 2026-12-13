@@ -1,19 +1,21 @@
+from common.service_responses import service_errors
+from .services import update_favorite
 from blog.queries import posts_with_activity
 from django.db.models import Q
 from blog.counts import compact_count
 from django.http import JsonResponse
-from django.shortcuts import get_object_or_404
 from django.views import View
 from django.views.generic import TemplateView
 from catalog.models import Product
 from blog.models import BlogPost
-from .models import FavoriteProduct, FavoritePost
 
 
 class FavoritesView(TemplateView):
+    """Показывает реальные избранные товары и посты текущего пользователя с поиском."""
     template_name = "favorites/favorites.html"
 
     def get_context_data(self, **kwargs):
+        """Загружает избранное только своего аккаунта и подготавливает активность постов."""
         context = super().get_context_data(**kwargs)
         query = self.request.GET.get("q", "").strip()
         section = "posts" if self.request.GET.get("section") == "posts" else "products"
@@ -34,26 +36,16 @@ class FavoritesView(TemplateView):
 
 
 class FavoriteUpdateView(View):
+    """Принимает добавление и удаление избранного без перезагрузки страницы."""
+    @service_errors
     def post(self, request, kind, pk):
+        """Проверяет вход и действие, вызывает сервис и форматирует счётчик лайков."""
         if not request.user.is_authenticated:
             return JsonResponse({"error": "Войдите в аккаунт, чтобы сохранять избранное."}, status=401)
         action = request.POST.get("action")
         if action not in ("add", "remove"):
             return JsonResponse({"error": "Некорректное действие."}, status=400)
-        if kind == "product":
-            model, target, field, visible = FavoriteProduct, Product, "product", {"is_active": True}
-        elif kind == "post":
-            model, target, field, visible = FavoritePost, BlogPost, "post", {"is_published": True}
-        else:
-            return JsonResponse({"error": "Неизвестный тип избранного."}, status=404)
-        lookup = {"user": request.user, field + "_id": pk}
-        if action == "add":
-            get_object_or_404(target, pk=pk, **visible)
-            model.objects.get_or_create(**lookup)
-        else:
-            model.objects.filter(**lookup).delete()
-        result = {"saved": action == "add"}
-        if kind == "post":
-            count = FavoritePost.objects.filter(post_id=pk).count()
-            result.update(likes_count=count, formatted_likes=compact_count(count))
+        result = update_favorite(request.user, kind, pk, action)
+        if "likes_count" in result:
+            result["formatted_likes"] = compact_count(result["likes_count"])
         return JsonResponse(result)

@@ -2,7 +2,9 @@
   const dialog = document.getElementById("favoriteRemoveDialog");
   const feedback = document.getElementById("favoriteFeedback");
   let pending = null;
+  /** Показывает сообщение об ошибке изменения избранного. */
   function report(message) { feedback.textContent = message; feedback.hidden = false; }
+  /** Отправляет изменение и синхронизирует сердца одного объекта и счётчик лайков на странице. */
   async function save(form) {
     const button = form.querySelector("button");
     if (button.disabled) return;
@@ -57,6 +59,7 @@
   });
   dialog.addEventListener("close", () => { pending = null; });
   const tabs = [...document.querySelectorAll("[data-favorite-tab]")];
+  /** Переключает раздел избранного и сохраняет его в параметрах поиска и сброса. */
   function activate(tab) {
     const section = document.getElementById("favoriteSearchSection");
     if (section) section.value = tab.id === "favoritePostsTab" ? "posts" : "products";

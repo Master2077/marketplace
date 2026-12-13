@@ -10,6 +10,7 @@ class RestrictedImageField(forms.ImageField):
     """Проверяет реальный формат изображения, включая переименованные файлы."""
 
     def to_python(self, data):
+        """Проверяет содержимое файла и разрешает только поддерживаемые форматы изображений."""
         image = super().to_python(data)
         if image is not None and image.image.format not in ALLOWED_IMAGE_FORMATS:
             raise forms.ValidationError(
@@ -25,6 +26,7 @@ class UploadImageField(RestrictedImageField):
     """Общие ограничения загрузки изображений товаров и постов."""
 
     def to_python(self, data):
+        """Отклоняет файлы больше 5 МБ до проверки формата изображения."""
         if data is not None and getattr(data, "size", 0) > MAX_IMAGE_SIZE:
             raise forms.ValidationError(
                 "Размер изображения не должен превышать 5 МБ.", code="image_too_large",

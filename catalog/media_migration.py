@@ -6,6 +6,7 @@ from django.core.management.base import CommandError
 
 
 def relocate_file(instance, field_name, upload_path, copied, obsolete, fallback=""):
+    """Копирует файл по новому пути и собирает списки для очистки или отката переноса."""
     field = getattr(instance, field_name)
     old_name = field.name
     if not old_name:
@@ -30,6 +31,7 @@ def relocate_file(instance, field_name, upload_path, copied, obsolete, fallback=
 
 
 def delete_unused_files(obsolete):
+    """Удаляет старые файлы, если проверяемые модели больше на них не ссылаются."""
     from catalog.models import Product
     from seller.models import SellerProfile
 
@@ -44,6 +46,7 @@ def delete_unused_files(obsolete):
 
 
 def export_catalog_fixture(products):
+    """Записывает категории и товары в фикстуру через временный файл."""
     from catalog.models import Category
 
     # Числовые внешние ключи больше не зависят от логина пользователя.

@@ -5,6 +5,7 @@
     card, timer: null, pending: false, done: false, attempts: 0, retryAt: 0,
   }));
 
+  /** Проверяет видимость вкладки, раздела и достаточной части карточки поста на экране. */
   function visible(card) {
     if (document.visibilityState !== "visible" || card.closest('[hidden], [inert], .is-switching')) return false;
     const rect = card.getBoundingClientRect();
@@ -16,6 +17,7 @@
       && width >= Math.min(rect.width, innerWidth) / 2;
   }
 
+  /** Запускает учёт после трёх секунд просмотра; прерывает ожидание для скрытого поста. */
   function check(state) {
     if (state.done || state.pending || state.attempts >= 3 || Date.now() < state.retryAt || !visible(state.card)) {
       clearTimeout(state.timer);
@@ -47,6 +49,7 @@
     }, 3000);
   }
 
+  /** Повторно проверяет видимость всех постов после прокрутки или смены раздела. */
   const checkAll = () => states.forEach(check);
   const observer = new IntersectionObserver(checkAll, { threshold: [0, 0.25, 0.5, 0.75, 1] });
   const sizes = new ResizeObserver(checkAll);
