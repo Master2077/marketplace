@@ -1,0 +1,7 @@
+{% include "includes/avatar.html" with profile=profile crop_class="avatar user-avatar" only %}
+<div class="profile-identity">
+  <h1 id="profile-name">{{ profile.display_name|default:profile_user.username }}</h1>
+  <div class="profile-handle">@{{ profile.nickname|default:profile_user.username }}</div>
+  <div class="registration-date">На платформе с {{ profile_user.date_joined|date:"d.m.Y" }}</div>
+</div>
+{% if profile.description %}<div class="user-description">{{ profile.description|linebreaksbr }}</div>{% endif %}

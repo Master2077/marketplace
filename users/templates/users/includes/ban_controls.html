@@ -1,0 +1,8 @@
+{% if allowed %}
+<details class="account-ban-menu">
+  <summary aria-label="Действия с аккаунтом" title="Действия с аккаунтом">⋯</summary>
+  <div class="account-ban-menu-panel">
+    <a class="account-ban-open" href="{% url 'account_ban' target.pk %}">{% if already_banned %}Снять бан{% else %}Забанить аккаунт{% endif %}</a>
+  </div>
+</details>
+{% endif %}

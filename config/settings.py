@@ -54,6 +54,7 @@ INSTALLED_APPS = [
     "seller",
     "contacts",
     "blog.apps.BlogConfig",
+    'rest_framework', #DRF
 ]
 
 AUTH_USER_MODEL = "users.CustomUser"
@@ -64,6 +65,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "users.middleware.AccountBanMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]

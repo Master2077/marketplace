@@ -1,0 +1,19 @@
+<fieldset class="module">
+  <h2>Подробности отправки</h2>
+  {% if selected_run.legacy %}<p>Прежняя история объединена по рассылке: границы отдельных запусков не сохранялись.</p>{% endif %}
+  {% if summary_only %}
+    <p>Для рассылки всем пользователям сохраняется только общий итог. Индивидуальный журнал новых отправок не ведётся.</p>
+  {% else %}
+    <table>
+      <thead><tr><th>Время</th><th>Email</th><th>Результат</th><th>Ответ</th></tr></thead>
+      <tbody>{% for attempt in details_page %}
+        <tr><td>{{ attempt.attempted_at }}</td><td>{{ attempt.recipient_email }}</td><td>{{ attempt.status }}</td><td>{{ attempt.server_response }}</td></tr>
+      {% empty %}<tr><td colspan="4">Пока нет результатов.</td></tr>{% endfor %}</tbody>
+    </table>
+    <p>
+      {% if details_page.has_previous %}<a href="?{{ details_query_prefix }}details_page={{ details_page.previous_page_number }}">Назад</a>{% endif %}
+      Страница {{ details_page.number }} из {{ details_page.paginator.num_pages }}
+      {% if details_page.has_next %}<a href="?{{ details_query_prefix }}details_page={{ details_page.next_page_number }}">Дальше</a>{% endif %}
+    </p>
+  {% endif %}
+</fieldset>

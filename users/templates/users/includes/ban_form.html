@@ -1,0 +1,34 @@
+{% if done %}
+{% if unbanned %}<h2>Бан снят</h2><p>Доступ к аккаунту восстановлен.</p>{% else %}<h2>Аккаунт заблокирован</h2><p>Блокировка сохранена. Результат отправки уведомления можно посмотреть в истории блокировок.</p>{% endif %}
+<a href="{{ return_url }}" data-ban-close data-ban-refresh>Закрыть</a>
+{% else %}
+<h2>{% if unban %}Снятие бана{% else %}Блокировка аккаунта{% endif %} {{ target.profile.nickname|default:target.username }}</h2>
+{% if error %}<p class="account-ban-error" role="alert">{{ error }}</p>{% endif %}
+<form action="{{ action_url }}" method="post" data-ban-form>
+  {% csrf_token %}
+  {% if unban %}
+    <p>Снять бан с аккаунта {{ target.profile.nickname|default:target.username }} досрочно?</p>
+    <p>Причина блокировки: {{ ban.reason_text }}</p>
+    <input type="hidden" name="confirmation" value="{{ confirmation }}">
+    <input type="hidden" name="confirm_ban" value="yes">
+    <button class="account-ban-danger" type="submit">Да, снять бан</button>
+  {% elif confirmation %}
+    <p>Вы уверены в блокировке аккаунта {{ target.profile.nickname|default:target.username }}?</p>
+    <fieldset disabled>
+      <p>{{ form.unit.label_tag }} {{ form.unit }}</p>
+      <p>{{ form.amount.label_tag }} {{ form.amount }}</p>
+      <p>{{ form.reason.label_tag }} {{ form.reason }}</p>
+    </fieldset>
+    {{ form.non_field_errors }}
+    <p>{{ form.explanation.errors }}{{ form.explanation.label_tag }} {{ form.explanation }}</p>
+    <input type="hidden" name="confirmation" value="{{ confirmation }}">
+    <input type="hidden" name="confirm_ban" value="yes">
+    <p>Можно дополнить подробную причину. Для изменения срока или категории нажмите «Отмена».</p>
+    <button class="account-ban-danger" type="submit">Да, заблокировать</button>
+  {% else %}
+    {{ form.as_p }}
+    <button class="account-ban-danger" type="submit">Применить</button>
+  {% endif %}
+  <a href="{{ return_url }}" data-ban-close>Отмена</a>
+</form>
+{% endif %}

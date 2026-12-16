@@ -1,0 +1,8 @@
+.recovery-container { overflow: hidden; }
+.login-actions { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.forgot-password { background: none; border: 0; padding: 8px 0; color: #f07878; cursor: pointer; font: inherit; }
+.forgot-password:hover { text-decoration: underline; }
+.recovery-container [hidden] { display: none !important; }
+.recovery-container .seller-form-field { display: flex; flex-direction: column; gap: 8px; margin: 16px 0; }
+.recovery-container .seller-form-field input { width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel); color: var(--text); font: inherit; }
+.recovery-container h2 small { font-size: 14px; color: var(--muted); }

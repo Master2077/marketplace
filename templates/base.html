@@ -11,9 +11,11 @@
   <link href="{% static 'css/favorite_controls.css' %}?v=hearts-3" rel="stylesheet">
   <link href="{% static 'css/product_image.css' %}" rel="stylesheet">
   <link href="{% static 'css/cart.css' %}" rel="stylesheet">
+  <link href="{% static 'css/account_ban.css' %}" rel="stylesheet">
   {% block page_styles %}{% endblock %}
 </head>
 <body>
+  {% if request.show_account_ban %}<div inert aria-hidden="true">{% endif %}
   {% block layout_start %}{% endblock %}
   {% include "includes/sidebar.html" %}
   <main {% block main_attributes %}{% endblock %}>
@@ -23,6 +25,9 @@
   {% block layout_end %}{% endblock %}
   {% block extra_content %}{% endblock %}
   {% include "favorites/includes/dialog.html" %}
+  {% if request.show_account_ban %}</div>{% include "users/includes/ban_notice.html" %}{% endif %}
+  <dialog id="accountBanDialog" class="account-ban-dialog" aria-label="Блокировка аккаунта"></dialog>
+  <script src="{% static 'js/account_ban.js' %}" {% if request.user.is_authenticated %}data-ban-status="{% url 'account_ban_status' %}"{% endif %} {% if request.resolver_match.url_name == 'contacts' %}data-ban-appeal="true"{% endif %} defer></script>
   <script src="{% static 'js/favorites.js' %}?v=post-counts-5" defer></script>
   <script src="{% static 'js/blog_comments.js' %}" defer></script>
   <p id="cartFeedback" class="cart-feedback" role="status" aria-live="polite" hidden></p>

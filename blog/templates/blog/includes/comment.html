@@ -1,18 +1,24 @@
 {% load blog_counts %}
+{% url 'public_profile' comment.user_id as commenter_url %}
+{% if comment.user.is_author %}{% url 'author_detail' comment.user_id as commenter_url %}{% endif %}
 <div class="comment-card{% if preview_comment %} comment-preview{% endif %}{% if comment.thread_id %} comment-reply{% endif %}"{% if not preview_comment %} id="comment-{{ comment.pk }}"{% endif %}>
+  {% if comment.user.is_active %}<a class="comment-profile-link comment-avatar-link" href="{{ commenter_url }}" aria-label="Профиль {{ comment.user.profile.nickname|default:comment.user.username }}">{% endif %}
   {% include "includes/avatar.html" with profile=comment.user.profile crop_class="comment-avatar" only %}
+  {% if comment.user.is_active %}</a>{% endif %}
   {% if not preview_comment and not comment.is_deleted %}
   <button type="button" class="comment-actions-trigger" aria-label="Действия с комментарием {{ comment.user.profile.nickname }}" aria-haspopup="dialog" data-reply-url="{% url 'blog:comment_reply' comment.pk %}" data-delete-url="{% url 'blog:comment_delete' comment.pk %}" data-comment-id="{{ comment.pk }}" data-recipient="{{ comment.user.profile.nickname|default:comment.user.username }}" data-can-delete="{% if request.user.pk == comment.user_id or request.user.pk == post.author_id %}true{% else %}false{% endif %}"></button>
   {% endif %}
   <div class="comment-body">
-    {% if preview_comment %}<a class="comment-preview-link" href="{% url 'blog:detail' post.pk %}#comments">{% else %}<div class="comment-message">{% endif %}
-      <strong>{{ comment.user.profile.nickname|default:comment.user.username }}:</strong>
+    <div class="comment-message">
+      {% if comment.user.is_active %}<a class="comment-profile-link" href="{{ commenter_url }}">{% endif %}<strong>{{ comment.user.profile.nickname|default:comment.user.username }}</strong>{% if comment.user.is_active %}</a>{% endif %}:
+      {% if preview_comment %}<a class="comment-preview-link" href="{% url 'blog:detail' post.pk %}#comments">{% endif %}
       {% if comment.reply_to_id %}<span class="comment-recipient">@{{ comment.reply_to.user.profile.nickname|default:comment.reply_to.user.username }}</span> {% endif %}
       {% if comment.is_deleted %}<span class="deleted-comment">Комментарий удалён.</span>
       {% elif comment.content|length > 100 %}
       <span class="comment-text" data-comment-short>{{ comment.content|slice:":100" }}…</span><span class="comment-text" data-comment-full hidden>{{ comment.content }}</span>
       {% else %}<span class="comment-text">{{ comment.content }}</span>{% endif %}
-    {% if preview_comment %}</a>{% else %}</div>{% endif %}
+      {% if preview_comment %}</a>{% endif %}
+    </div>
     {% if comment.content|length > 100 %}<button type="button" class="comment-expand" aria-expanded="false">Дальше</button>{% endif %}
   </div>
   <div class="comment-reactions">

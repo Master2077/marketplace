@@ -55,3 +55,16 @@ class RegistrationCode(models.Model):
     expires_at = models.DateTimeField(db_index=True)
     attempts = models.PositiveSmallIntegerField(default=0)
     verified = models.BooleanField(default=False)
+
+
+class RecoveryCode(models.Model):
+    """Одноразовое подтверждение восстановления, привязанное к сессии и паролю аккаунта."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.CASCADE)
+    email = models.EmailField()
+    code_hash = models.CharField(max_length=64)
+    password_stamp = models.CharField(max_length=64)
+    expires_at = models.DateTimeField(db_index=True)
+    attempts = models.PositiveSmallIntegerField(default=0)
+    verified = models.BooleanField(default=False)

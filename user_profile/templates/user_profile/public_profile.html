@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% load static ban_tags %}
+{% block title %}{{ profile_user.profile.nickname|default:profile_user.username }} — MarketPlace{% endblock %}
+{% block page_styles %}<link href="{% static 'css/profile.css' %}?v=appearance-5" rel="stylesheet">{% endblock %}
+{% block main_attributes %}class="main-content"{% endblock %}
+{% block content %}
+<section class="profile-header" aria-labelledby="profile-name">
+  {% account_ban_controls profile_user %}
+  <div class="profile-heading-row">
+    {% include "user_profile/includes/profile_identity.html" with profile=profile_user.profile %}
+  </div>
+</section>
+{% endblock %}

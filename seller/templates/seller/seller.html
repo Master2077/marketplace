@@ -1,12 +1,13 @@
 {% extends "base.html" %}
-{% load static subscription_tags %}
+{% load static subscription_tags ban_tags %}
 
 {% block title %}Страница автора — MarketPlace{% endblock %}
 
-{% block page_styles %}<link href="{% static 'css/profile_editor.css' %}" rel="stylesheet"><link href="{% static 'css/seller.css' %}?v=product-editor-crop-13" rel="stylesheet"><link href="{% static 'css/blog.css' %}?v=replies-3" rel="stylesheet">{% endblock %}
+{% block page_styles %}<link href="{% static 'css/profile_editor.css' %}" rel="stylesheet"><link href="{% static 'css/seller.css' %}?v=product-editor-crop-13" rel="stylesheet"><link href="{% static 'css/blog.css' %}?v=comment-profile-5" rel="stylesheet">{% endblock %}
 
 {% block content %}
-    <div class="topbar">
+    <div class="topbar account-ban-host">
+      {% if public_mode %}{% account_ban_controls author %}{% endif %}
       <input class="search-box" id="authorSearch" type="search"
              placeholder="Поиск контента"
              aria-label="Поиск контента">

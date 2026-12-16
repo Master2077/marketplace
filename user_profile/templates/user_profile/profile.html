@@ -6,13 +6,7 @@
 {% block content %}
 <section class="profile-header" aria-labelledby="profile-name">
   <div class="profile-heading-row">
-    {% include "includes/avatar.html" with profile=profile crop_class="avatar user-avatar" only %}
-    <div class="profile-identity">
-      <h1 id="profile-name">{{ profile.display_name }}</h1>
-      <div class="profile-handle">@{{ profile.nickname }}</div>
-      <div class="registration-date">На платформе с {{ request.user.date_joined|date:"d.m.Y" }}</div>
-    </div>
-    {% if profile.description %}<div class="user-description">{{ profile.description|linebreaksbr }}</div>{% endif %}
+    {% include "user_profile/includes/profile_identity.html" with profile_user=request.user %}
     {% include "user_profile/includes/activity_stats.html" %}
     <details class="profile-settings" id="profileSettings">
       <summary class="topbar-icon settings-btn" title="Настройки" aria-label="Настройки"><i class="bi bi-gear" aria-hidden="true"></i></summary>
