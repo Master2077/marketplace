@@ -1,0 +1,21 @@
+.account-ban-host { position: relative; }
+.account-ban-menu { position: absolute; top: 0; right: 0; z-index: 4; }
+.account-ban-menu summary { list-style: none; cursor: pointer; font-size: 30px; padding: 0 12px; border-radius: 8px; background: var(--panel, #222); }
+.account-ban-menu summary::-webkit-details-marker { display: none; }
+.account-ban-menu-panel { position: absolute; right: 0; min-width: 220px; padding: 14px; border: 1px solid #444; border-radius: 10px; background: #222; }
+.account-ban-menu-panel a, .account-ban-error { color: #f07878; }
+.account-ban-dialog, .account-ban-notice, .account-ban-page { color: var(--text, #eee); background: var(--panel, #222); padding: 24px; border: 1px solid #555; border-radius: 14px; }
+.account-ban-dialog { width: min(520px, calc(100vw - 32px)); max-height: 85vh; overflow-y: auto; }
+.account-ban-dialog::backdrop { background: rgb(0 0 0 / 65%); }
+.account-ban-dialog label, .account-ban-page label { display: block; margin-bottom: 6px; }
+.account-ban-dialog input, .account-ban-dialog select, .account-ban-dialog textarea { width: 100%; background: #161616; color: #eee; border: 1px solid #666; padding: 9px; border-radius: 6px; }
+.account-ban-dialog textarea { height: 100px; }
+.account-ban-danger { background: #c62828; color: white; border: 0; padding: 10px 16px; border-radius: 8px; }
+.account-ban-dialog button, .account-ban-notice button, .account-ban-page button { margin: 6px; padding: 10px 16px; }
+.account-ban-dialog .errorlist, .account-ban-page .errorlist { color: #f07878; }
+.account-ban-overlay { position: fixed; inset: 0; z-index: 10000; background: rgb(0 0 0 / 82%); display: grid; place-items: center; padding: 20px; overflow-y: auto; }
+.account-ban-notice { width: min(560px, 100%); overflow-wrap: anywhere; }
+.account-ban-notice h1 { font-size: 25px; color: #f07878; }
+.account-ban-notice a { color: #f07878; }
+body:has(.account-ban-overlay) { overflow: hidden; }
+.account-ban-dialog [hidden], .account-ban-page [hidden] { display: none !important; }

@@ -1,0 +1,12 @@
+<dialog class="product-delete-dialog" id="delete{{ kind }}Dialog" aria-labelledby="delete{{ kind }}Title" aria-describedby="delete{{ kind }}Description">
+  <h2 id="delete{{ kind }}Title">Удалить {{ object_name }}?</h2>
+  <p id="delete{{ kind }}Description">{{ subject }}<span id="delete{{ kind }}Named"> «<span id="delete{{ kind }}Name"></span>»</span> будет удалён. Отменить это действие нельзя.</p>
+  <form method="post" id="delete{{ kind }}Form">
+    {% csrf_token %}
+    <input type="hidden" name="confirm_delete" value="yes">
+    <div class="product-form-actions">
+      <button type="button" class="product-delete-cancel" id="cancel{{ kind }}Delete" autofocus>Отмена</button>
+      <button type="submit" class="seller-primary-button">Удалить {{ object_name }}</button>
+    </div>
+  </form>
+</dialog>

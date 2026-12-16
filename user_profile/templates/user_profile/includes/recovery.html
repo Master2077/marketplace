@@ -1,0 +1,31 @@
+<form id="recoveryForm" action="{% url 'recover_access' %}" method="post" hidden>
+{% csrf_token %}
+<div id="recoveryErrors" class="registration-errors" role="alert"></div>
+<div class="registration-panels">
+  <section data-recovery-panel="email" class="registration-step" hidden>
+    <h2>Восстановление доступа</h2>
+    <p>Введите почту вашего аккаунта.</p>
+    {% include "user_profile/includes/recovery_field.html" with name="email" label="Электронная почта" type="email" autocomplete="email" %}
+  </section>
+  <section data-recovery-panel="code" class="registration-step" hidden>
+    <h2>Подтвердите почту</h2>
+    <p>Если для этой почты доступно восстановление, мы отправили код. Он действует 30 минут. Если письма нет, проверьте адрес и папку «Спам» или повторите отправку через минуту.</p>
+    {% include "user_profile/includes/recovery_field.html" with name="code" label="Код из письма" type="text" autocomplete="one-time-code" %}
+    <div class="registration-resend-row">
+      <button type="button" id="recoveryResend" class="registration-resend">Отправить код повторно</button>
+      <span id="recoveryTimer" class="registration-resend-timer" role="timer"></span>
+    </div>
+  </section>
+  <section data-recovery-panel="password" class="registration-step" hidden>
+    <h2>Новый пароль <small>(необязательно)</small></h2>
+    <p>Можно задать новый пароль или пропустить этот шаг и войти с сохранением прежнего пароля.</p>
+    {% include "user_profile/includes/recovery_field.html" with name="new_password1" label="Новый пароль" type="password" autocomplete="new-password" %}
+    {% include "user_profile/includes/recovery_field.html" with name="new_password2" label="Повторите пароль" type="password" autocomplete="new-password" %}
+  </section>
+</div>
+<div class="registration-actions">
+  <button type="button" id="recoveryBack">Назад</button>
+  <button type="button" id="recoverySkip" class="registration-skip" hidden>Пропустить</button>
+  <button type="submit" class="seller-primary-button" id="recoveryNext">Продолжить</button>
+</div>
+</form>

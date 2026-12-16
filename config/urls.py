@@ -20,9 +20,11 @@ urlpatterns = [
     path("", include("home.urls")),
     path("", include("catalog.urls")),
     path("", include("favorites.urls")),
+    path("", include("subscriptions.urls")),
     path("", include("orders.urls")),
     path("", include("user_profile.urls")),
     path("", include("seller.urls")),
+    path("", include("blog.urls")),
     path("", include("contacts.urls")),
 ]
 

@@ -1,0 +1,27 @@
+<section aria-labelledby="cart-heading">
+  <div class="section-heading">
+    <h2 class="section-title" id="cart-heading"><i class="bi bi-cart3"></i> Корзина</h2>
+    <span class="section-meta" id="cart-count">Товаров: {{ cart_count }} · Продавцов: {{ cart_sellers }}</span>
+  </div>
+  <div class="panel cart-panel">
+    <form id="cartToken" hidden>{% csrf_token %}</form>
+    <div id="cart-groups">
+      {% for group in cart_groups %}{% include "orders/includes/cart_group.html" %}{% endfor %}
+    </div>
+    {% if not cart_groups %}
+    <div class="empty-cart" id="empty-cart" style="display:block"><i class="bi bi-cart-x"></i><strong>В корзине пока пусто</strong>
+      {% if request.user.is_authenticated %}Добавьте товары, чтобы они появились здесь.
+      {% else %}<a href="{% url 'login' %}?next={{ request.path|urlencode }}">Войдите в аккаунт</a>, чтобы пользоваться корзиной.{% endif %}
+    </div>
+    {% endif %}
+    <div class="cart-footer" id="cart-footer" {% if not cart_groups %}hidden{% endif %}>
+      <div class="cart-hint"><i class="bi bi-info-circle me-1"></i>Оформление заказа пока недоступно. Добавление в корзину не резервирует товар; цены и остатки могут измениться.</div>
+      <div class="summary-box">
+        <div class="summary-row"><span>Выбрано товаров</span><span id="selected-count">{{ selected_count }} шт.</span></div>
+        <div class="summary-row"><span>Продавцов</span><span id="selected-sellers">{{ selected_sellers }}</span></div>
+        <div class="summary-total"><span>Итого</span><strong id="grand-total">{{ cart_total|floatformat:2 }} ₽</strong></div>
+        <button class="btn-accent" id="checkout-btn" type="button" disabled title="Оформление заказа пока недоступно">Перейти к оформлению <i class="bi bi-arrow-right ms-1"></i></button>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  {% load static %}
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}MarketPlace{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="{% block icons_url %}https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css{% endblock %}" rel="stylesheet">
+  {% block common_styles %}<link href="{% static 'css/common.css' %}" rel="stylesheet">{% endblock %}
+  <link href="{% static 'css/favorite_controls.css' %}?v=hearts-3" rel="stylesheet">
+  <link href="{% static 'css/product_image.css' %}" rel="stylesheet">
+  <link href="{% static 'css/cart.css' %}" rel="stylesheet">
+  <link href="{% static 'css/account_ban.css' %}" rel="stylesheet">
+  {% block page_styles %}{% endblock %}
+</head>
+<body>
+  {% if request.show_account_ban %}<div inert aria-hidden="true">{% endif %}
+  {% block layout_start %}{% endblock %}
+  {% include "includes/sidebar.html" %}
+  <main {% block main_attributes %}{% endblock %}>
+    {% block page_header %}{% endblock %}
+    {% block content %}{% endblock %}
+  </main>
+  {% block layout_end %}{% endblock %}
+  {% block extra_content %}{% endblock %}
+  {% include "favorites/includes/dialog.html" %}
+  {% if request.show_account_ban %}</div>{% include "users/includes/ban_notice.html" %}{% endif %}
+  <dialog id="accountBanDialog" class="account-ban-dialog" aria-label="Блокировка аккаунта"></dialog>
+  <script src="{% static 'js/account_ban.js' %}" {% if request.user.is_authenticated %}data-ban-status="{% url 'account_ban_status' %}"{% endif %} {% if request.resolver_match.url_name == 'contacts' %}data-ban-appeal="true"{% endif %} defer></script>
+  <script src="{% static 'js/favorites.js' %}?v=post-counts-5" defer></script>
+  <script src="{% static 'js/blog_comments.js' %}" defer></script>
+  <p id="cartFeedback" class="cart-feedback" role="status" aria-live="polite" hidden></p>
+  <script src="{% static 'js/cart.js' %}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

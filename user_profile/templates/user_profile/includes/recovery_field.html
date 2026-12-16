@@ -1,0 +1,6 @@
+<div class="seller-form-field">
+  <label for="recovery_{{ name }}">{{ label }}</label>
+  <input id="recovery_{{ name }}" name="{{ name }}" type="{{ type }}" autocomplete="{{ autocomplete }}" {% if name == 'email' %}aria-describedby="recoveryEmailErrors"{% endif %} {% if name == 'code' %}aria-describedby="recoveryCodeErrors" inputmode="numeric" pattern="[0-9]{6}" maxlength="6"{% endif %} required>
+  {% if name == 'email' %}<div id="recoveryEmailErrors" class="registration-errors" role="alert"></div>{% endif %}
+  {% if name == 'code' %}<div id="recoveryCodeErrors" class="registration-errors" role="alert"></div>{% endif %}
+</div>

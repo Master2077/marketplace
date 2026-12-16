@@ -1,0 +1,13 @@
+    <div class="profile-avatar-field" id="avatarEditorPanel">
+      {% include "includes/avatar.html" with crop_class="avatar-crop-editor" crop_id="avatarCrop" image_id="avatarPreview" %}
+      <label for="{{ profile_form.avatar.id_for_label }}" class="profile-avatar-picker">Изменить аватар</label>
+      {{ profile_form.avatar }}
+      {{ profile_form.avatar.errors }}
+      <p class="field-help">Перетащите изображение внутри круга или настройте область ползунками.</p>
+      <div class="avatar-crop-controls">
+        {% include "includes/form_field.html" with field=profile_form.avatar_zoom %}
+        {% include "includes/form_field.html" with field=profile_form.avatar_x %}
+        {% include "includes/form_field.html" with field=profile_form.avatar_y %}
+        <button type="button" class="product-delete-cancel" id="resetAvatarCrop">Сбросить область</button>
+      </div>
+    </div>

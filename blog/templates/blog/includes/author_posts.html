@@ -1,0 +1,14 @@
+<div class="blog-layout">
+<section class="author-blog" aria-label="{% if public_mode %}Блог{% else %}Ваш блог{% endif %}">
+  {% for post in blog_posts %}
+    {% include "blog/includes/post_card.html" %}
+  {% empty %}
+    <div class="info-panel">
+      <h2 class="panel-title">{% if public_mode %}У автора пока нет публикаций{% else %}В вашем блоге пока нет записей{% endif %}</h2>
+      {% if not public_mode %}<p>Здесь появятся ваши публикации и черновики.</p>{% endif %}
+    </div>
+  {% endfor %}
+  <p id="blogSearchEmpty" role="status" hidden>По вашему запросу посты не найдены.</p>
+</section>
+<aside class="blog-access-levels" aria-label="Уровни доступа"></aside>
+</div>

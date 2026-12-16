@@ -142,10 +142,12 @@ class MarketplaceHandler(BaseHTTPRequestHandler):
     """GET раздаёт страницы по маршрутам, POST печатает данные формы."""
 
     def do_GET(self):
+        """Отдаёт найденную страницу или статический файл вместе с заголовками."""
         body, content_type = self.build_response(self.path)
         self.send_body(body, content_type)
 
     def do_HEAD(self):
+        """Отправляет заголовки того же ресурса без тела ответа."""
         body, content_type = self.build_response(self.path)
 
         self.send_response(200)
@@ -183,6 +185,7 @@ class MarketplaceHandler(BaseHTTPRequestHandler):
         return CONTACTS_FILE
 
     def send_body(self, body, content_type):
+        """Отправляет успешный HTTP-ответ с типом содержимого, размером и телом."""
         self.send_response(200)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
@@ -191,6 +194,7 @@ class MarketplaceHandler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         # 1. Читаем тело запроса: длина указана в заголовке Content-Length.
+        """Печатает полученные поля и возвращает HTML-подтверждение с экранированными значениями."""
         length = int(self.headers.get("Content-Length") or 0)
         raw_body = self.rfile.read(length)
 
@@ -236,10 +240,12 @@ class MarketplaceHandler(BaseHTTPRequestHandler):
 
     def log_message(self, fmt, *args):
         # Аккуратный лог запросов в консоли.
+        """Выводит адрес клиента и сообщение HTTP-сервера в консоль."""
         print(f"{self.address_string()} — {fmt % args}")
 
 
 def main():
+    """Запускает старый учебный HTTP-сервер и закрывает его при остановке с клавиатуры."""
     server = HTTPServer((HOST, PORT), MarketplaceHandler)
 
     print(f"Сервер запущен: http://{HOST}:{PORT}/")

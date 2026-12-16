@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Подтверждение почты{% endblock %}
+{% block page_styles %}<link href="{% static 'css/seller.css' %}" rel="stylesheet">{% endblock %}
+{% block content %}<section class="product-form-panel">
+<h1>Подтвердите электронную почту</h1>
+{% if send_failed %}<p class="login-notice login-notice-error">Аккаунт создан, но отправить письмо не удалось. Попробуйте повторную отправку через минуту или свяжитесь с нами на странице «Контакты».</p>
+{% elif resent %}<p class="login-notice login-notice-success">Если адрес принадлежит аккаунту, ожидающему подтверждения, и ограничение отправки истекло, письмо будет отправлено. Проверьте также папку «Спам».</p>
+{% else %}<p>После регистрации проверьте почту и папку «Спам». Откройте ссылку из письма и подтвердите адрес. Ссылка действует 24 часа.</p>{% endif %}
+<p>Повторная отправка доступна не чаще одного раза в минуту. Новое письмо заменяет предыдущую ссылку.</p>
+<form method="post">{% csrf_token %}{% for field in form %}{% include "includes/form_field.html" %}{% endfor %}<button class="seller-primary-button" type="submit">Отправить повторно</button></form>
+<p><a href="{% url 'login' %}">Перейти ко входу</a></p>
+</section>{% endblock %}

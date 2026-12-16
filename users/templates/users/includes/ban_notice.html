@@ -1,0 +1,10 @@
+<div class="account-ban-overlay" id="accountBanNotice" role="alertdialog" aria-modal="true" aria-labelledby="accountBanTitle" tabindex="-1">
+  <section class="account-ban-notice">
+    <h1 id="accountBanTitle">Ваш аккаунт заблокирован</h1>
+    <p>Срок: {{ request.active_account_ban.duration_label }}.</p>
+    {% if request.active_account_ban.ends_at %}<p>Доступ восстановится {{ request.active_account_ban.ends_at|date:"d.m.Y H:i T" }}.</p>{% else %}<p>Дата автоматической разблокировки не установлена.</p>{% endif %}
+    <p>Причина: {{ request.active_account_ban.reason_text }}</p>
+    <p>Если вы не согласны с решением, обратитесь к нам на странице <a href="{% url 'contacts' %}">«Контакты»</a>.</p>
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Выйти из аккаунта</button></form>
+  </section>
+</div>

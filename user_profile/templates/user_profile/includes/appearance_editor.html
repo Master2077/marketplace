@@ -1,0 +1,17 @@
+<dialog id="profileEditor" class="profile-editor" aria-labelledby="profileEditorTitle" data-has-errors="{% if profile_form.errors %}true{% else %}false{% endif %}">
+  <h2 id="profileEditorTitle">Внешний вид</h2>
+  <form method="post" enctype="multipart/form-data" action="{% url 'user_profile' %}" id="profileEditorForm">
+    {% csrf_token %}
+    {{ profile_form.non_field_errors }}
+    <div class="profile-media-heading"><h3>Аватар</h3></div>
+    {% include "user_profile/includes/avatar_editor.html" %}
+    <hr class="profile-editor-divider">
+    {% for field in profile_form %}
+      {% if field.name != "avatar" and field.name != "avatar_x" and field.name != "avatar_y" and field.name != "avatar_zoom" %}{% include "includes/form_field.html" %}{% endif %}
+    {% endfor %}
+    <div class="product-form-actions">
+      <button type="submit" class="seller-primary-button">Сохранить</button>
+      <button type="button" class="product-delete-cancel" id="cancelProfileEdit">Отмена</button>
+    </div>
+  </form>
+</dialog>

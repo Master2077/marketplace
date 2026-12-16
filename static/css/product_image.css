@@ -1,0 +1,5 @@
+.product-crop { display: block; position: relative; overflow: hidden; aspect-ratio: 1; }
+.product-crop > img { display: block; width: 100%; height: 100%; position: absolute; inset: 0; object-fit: cover; object-position: var(--product-x, 50%) var(--product-y, 50%); transform: scale(var(--product-zoom, 1)); transform-origin: var(--product-x, 50%) var(--product-y, 50%); }
+.product-crop > img[hidden] { display: none; }
+.product-editor-crop { width: min(300px, 100%); margin: 0 auto 16px; border-radius: 10px; background: var(--bg); }
+#productEditor input[type="range"] { width: 100%; accent-color: var(--accent); }

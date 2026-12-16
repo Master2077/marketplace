@@ -1,0 +1,12 @@
+<div class="seller-group">
+  <div class="seller-head">
+    <div class="seller-name-wrap">
+      {% if group.author %}
+        {% include "includes/avatar.html" with profile=group.author.profile crop_class="seller-avatar" only %}
+        <div><p class="seller-name">{% if group.author.is_active and group.author.is_author %}<a href="{% url 'author_detail' group.author.pk %}">{{ group.author.profile.nickname }}</a>{% else %}{{ group.author.profile.nickname }}{% endif %}</p><div class="seller-caption">Магазин автора</div></div>
+      {% else %}<p class="seller-name">Продавец не указан</p>{% endif %}
+    </div>
+    <div class="seller-total">Сумма: <strong data-seller-total>{{ group.total|floatformat:2 }} ₽</strong></div>
+  </div>
+  {% for item in group.items %}{% include "orders/includes/cart_item.html" with product=item.product %}{% endfor %}
+</div>

@@ -1,0 +1,47 @@
+{% load favorite_tags blog_counts %}
+<div class="blog-post-unit">
+<article class="blog-post" {% if post.is_published and post.author_id != request.user.pk %}data-view-url="{% url 'blog:count_view' post.pk %}"{% endif %} {% if post.title %}aria-labelledby="blog-post-{{ post.pk }}"{% else %}aria-label="Пост без заголовка"{% endif %}>
+  {% if show_author %}{% include "blog/includes/post_author.html" %}{% endif %}
+  <div class="blog-post-date">
+    <time datetime="{{ post.created_at|date:'c' }}">{{ post.created_at|date:"d.m.Y H:i" }}</time>
+    <div class="blog-post-actions">
+      {% if not post.is_published %}<span class="status cancelled blog-draft-status">Черновик</span>{% endif %}
+      {% if not hide_actions and not post.is_published and post.author_id == request.user.pk %}
+      <a class="blog-post-edit" href="{% url 'blog:edit' post.pk %}" aria-label="Редактировать пост «{{ post.title }}»" title="Редактировать пост"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+      {% endif %}
+      {% if not hide_actions and post.author_id == request.user.pk %}
+      <details class="product-options blog-post-options">
+        <summary aria-label="Настройки поста «{{ post.title }}»">⋯</summary>
+        <div class="product-options-panel">
+          <button type="button" class="product-delete-trigger blog-delete-trigger" data-delete-url="{% url 'blog:delete' post.pk %}" data-post-name="{{ post.title }}">Удалить пост</button>
+        </div>
+      </details>
+      {% endif %}
+    </div>
+  </div>
+  {% if post.title %}<h2 class="blog-post-title" id="blog-post-{{ post.pk }}">{{ post.title }}</h2>{% endif %}
+  {% if post.preview %}
+  <img class="blog-post-preview" src="{{ post.preview.url }}" alt="Превью записи «{{ post.title }}»" loading="lazy">
+  {% endif %}
+  {% if post.content %}
+  <div class="blog-post-content">
+    <div class="blog-post-text{% if post_detail %} is-expanded{% endif %}" id="post-text-{{ post.pk }}">{{ post.content }}</div>
+    {% if not post_detail %}<button class="blog-text-toggle" type="button" aria-expanded="false" aria-controls="post-text-{{ post.pk }}" hidden>Еще <span aria-hidden="true">↓</span></button>{% endif %}
+  </div>
+  {% endif %}
+  <footer class="blog-post-views blog-post-footer">
+    {% if post.is_published %}
+    <div class="post-reactions">
+      <div class="post-like-group">{% favorite_heart post "post" %}<span data-post-like-count="{{ post.pk }}" title="{{ post.total_likes }}">{{ post.total_likes|compact_count }}</span></div>
+      <a class="post-comments-link" href="{% url 'blog:detail' post.pk %}#comments" aria-label="Комментарии: {{ post.total_comments }}"><i class="bi bi-chat" aria-hidden="true"></i><span data-post-comment-count="{{ post.pk }}" title="{{ post.total_comments }}">{{ post.total_comments|compact_count }}</span></a>
+    </div>
+    {% endif %}
+    <span class="blog-view-label">Просмотров: <span data-view-count>{{ post.views_count }}</span></span>
+  </footer>
+</article>
+{% if post.is_published and not post_detail %}
+  {% for comment in post.featured_comments %}
+    {% include "blog/includes/comment.html" with preview_comment=True %}
+  {% endfor %}
+{% endif %}
+</div>

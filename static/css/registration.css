@@ -1,0 +1,14 @@
+.registration-panels { overflow: hidden; }
+.registration-step h2 { font-size: 22px; margin-bottom: 20px; }
+.registration-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; margin: 24px 0; }
+.registration-actions button:not(.seller-primary-button) { padding: 10px 18px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel); color: var(--text); }
+.registration-actions .registration-skip { background: #522a2a !important; color: #f0aaaa !important; border-color: #784343 !important; }
+.registration-errors { color: #f07878; margin-top: 6px; }
+.registration-actions button:disabled { opacity: .6; cursor: wait; }
+
+.registration-resend { color: var(--text); background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 8px 14px; }
+#registrationCodeStatus { color: #69c78b; }
+
+.registration-resend-row { display: flex; align-items: center; gap: 12px; }
+.registration-resend:disabled { background: #333; border-color: #444; color: #999; cursor: not-allowed; }
+.registration-resend-timer { color: #999; font-variant-numeric: tabular-nums; white-space: nowrap; }

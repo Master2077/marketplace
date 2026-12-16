@@ -1,0 +1,4 @@
+<form class="cart-add-form" method="post" action="{% url 'cart_add' product.pk %}" data-cart-add>
+  {% csrf_token %}
+  <button class="{{ button_class|default:'btn buy-button' }}" type="submit" {% if not product.is_active or not product.stock or not product.owner_id or not product.owner.is_active or not product.owner.is_author %}disabled{% endif %}>Купить</button>
+</form>

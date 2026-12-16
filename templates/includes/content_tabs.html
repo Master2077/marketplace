@@ -1,0 +1,5 @@
+    <div class="author-sections" role="tablist" aria-label="{{ tabs_label }}">
+      <button type="button" role="tab" id="productsTab" aria-controls="productsPanel" aria-selected="{% if section == 'products' %}true{% else %}false{% endif %}" tabindex="{% if section == 'products' %}0{% else %}-1{% endif %}">{{ products_label }}</button>
+      <span aria-hidden="true">/</span>
+      <button type="button" role="tab" id="blogTab" aria-controls="blogPanel" aria-selected="{% if section == 'blog' %}true{% else %}false{% endif %}" tabindex="{% if section == 'blog' %}0{% else %}-1{% endif %}">{{ blog_label }}</button>
+    </div>

@@ -1,0 +1,11 @@
+    <section aria-labelledby="recent-title">
+      <h1 class="section-title" id="recent-title">Недавние продавцы</h1>
+
+      <div class="recent-sellers">
+        {% for author in recent_sellers %}
+          {% include "home/includes/seller_link.html" with author=author profile=author.profile only %}
+        {% empty %}
+          <p>Здесь пока никого нет... Но ты можешь легко исправить это!</p>
+        {% endfor %}
+      </div>
+    </section>

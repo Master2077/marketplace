@@ -1,0 +1,27 @@
+.favorite-control { margin: 0; display: flex; flex: 0 0 42px; }
+.favorite-heart { display: grid; place-items: center; width: 42px; min-height: 42px; padding: 8px; border: 0; border-radius: 0; background: transparent; color: #aaa; font-size: 26px; line-height: 1; cursor: pointer; }
+.favorite-heart.is-saved { color: #e53935; }
+.favorite-heart:hover { color: #e53935; }
+.favorite-heart:focus-visible { outline: 2px solid #e53935; outline-offset: 3px; }
+.favorite-heart:disabled { opacity: .5; cursor: wait; }
+.product-purchase-row { display: flex; align-items: stretch; gap: 10px; }
+.product-purchase-row .buy-button { flex: 1; width: auto; min-width: 0; min-height: 42px; border: 0; border-radius: 5px; background: #e53935; color: white; font-weight: 600; }
+.favorite-image-wrap { position: relative; flex: none; }
+.favorite-image-wrap .product-image { display: block; }
+.favorite-image-wrap > .favorite-control { position: absolute; bottom: 16px; right: 10px; }
+.favorite-image-wrap:has(> .favorite-control):not(:has(img)) { min-height: 68px; }
+.blog-post-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.blog-view-label { margin-left: auto; }
+.favorite-dialog { width: min(440px, calc(100vw - 32px)); padding: 24px; border: 1px solid #444; border-radius: 14px; background: #1c1c1c; color: #fff; }
+.favorite-dialog::backdrop { background: rgb(0 0 0 / 65%); }
+.favorite-dialog h2 { font-size: 26px; }
+.favorite-dialog-actions { display: flex; justify-content: flex-end; gap: 12px; }
+.favorite-dialog-actions button { padding: 10px 18px; border: 1px solid #444; border-radius: 6px; background: #292929; color: white; }
+.favorite-dialog-actions [data-favorite-confirm] { background: #e53935; border-color: #e53935; }
+.favorite-feedback { position: fixed; bottom: 20px; right: 20px; z-index: 1100; max-width: min(400px, 90vw); padding: 16px; background: #402020; color: #fff; border-radius: 8px; }
+.favorites-tabs { display: flex; }
+
+.product-purchase-row .product-buy { flex: 1; width: auto; min-width: 0; }
+.product-purchase-row .favorite-heart { height: 100%; }
+.blog-post-footer .favorite-control { flex-basis: 32px; }
+.blog-post-footer .favorite-heart { width: 32px; min-height: 32px; padding: 7px; font-size: 22px; }

@@ -1,0 +1,5 @@
+<form class="favorite-control" action="{% url 'favorite_update' kind item.pk %}" method="post" data-favorite-key="{{ kind }}-{{ item.pk }}" {% if favorites_page %}data-confirm-remove{% endif %}>
+  {% csrf_token %}
+  <input type="hidden" name="action" value="{% if saved %}remove{% else %}add{% endif %}">
+  <button type="submit" class="favorite-heart{% if saved %} is-saved{% endif %}" aria-pressed="{{ saved|yesno:'true,false' }}" aria-label="{% if saved %}Убрать из избранного{% else %}Добавить в избранное{% endif %}"><i class="bi bi-heart{% if saved %}-fill{% endif %}" aria-hidden="true"></i></button>
+</form>

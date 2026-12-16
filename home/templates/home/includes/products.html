@@ -1,0 +1,14 @@
+    <section aria-labelledby="products-title">
+      <h2 class="visually-hidden" id="products-title">Товары</h2>
+
+      <div class="row row-cols-2 row-cols-lg-4 g-3">
+        {% for product in products %}
+        <div class="col">
+          {% include "includes/product_card.html" %}
+        </div>
+        {% empty %}
+        <p>{% if search_query %}По вашему запросу товары не найдены.{% else %}Товаров пока нет.{% endif %}</p>
+        {% endfor %}
+      </div>
+      {% include "includes/pagination.html" with query_prefix=product_query_prefix %}
+    </section>

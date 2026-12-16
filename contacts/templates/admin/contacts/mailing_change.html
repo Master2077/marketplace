@@ -1,0 +1,22 @@
+{% extends "admin/change_form.html" %}
+{% block after_related_objects %}
+{{ block.super }}
+<fieldset class="module">
+  <h2>Запуски рассылки</h2>
+  <table>
+    <thead><tr><th>Запуск</th><th>Начало</th><th>Окончание</th><th>Всего</th><th>Успешно</th><th>Не успешно</th></tr></thead>
+    <tbody>{% for run in runs_page %}
+      <tr><td><a href="?run={{ run.pk }}">№{{ run.pk }} — открыть</a></td><td>{{ run.started_at }}</td><td>{{ run.finished_at|default:"В процессе" }}</td><td>{{ run.total }}</td><td>{{ run.succeeded }}</td><td>{{ run.failed }}</td></tr>
+    {% empty %}<tr><td colspan="6">Запусков пока нет.</td></tr>{% endfor %}</tbody>
+  </table>
+  {% if runs_page.has_other_pages %}<p>
+    {% if runs_page.has_previous %}<a href="?runs_page={{ runs_page.previous_page_number }}">Предыдущие запуски</a>{% endif %}
+    Страница {{ runs_page.number }} из {{ runs_page.paginator.num_pages }}
+    {% if runs_page.has_next %}<a href="?runs_page={{ runs_page.next_page_number }}">Следующие запуски</a>{% endif %}
+  </p>{% endif %}
+</fieldset>
+{% if selected_run %}
+<h2>Выбран запуск №{{ selected_run.pk }}</h2>
+{% include "admin/contacts/includes/run_details.html" %}
+{% endif %}
+{% endblock %}

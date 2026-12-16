@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load static favorite_tags %}
+
+{% block title %}{{ product.name }} — MarketPlace{% endblock %}
+{% block page_styles %}<link href="{% static 'css/product_detail.css' %}?v=description-3" rel="stylesheet">{% if perms.catalog.can_unpublish_product or perms.catalog.delete_product %}<link href="{% static 'css/seller.css' %}" rel="stylesheet">{% endif %}{% endblock %}
+{% block main_attributes %}class="product-page"{% endblock %}
+
+{% block content %}
+  {% if product.background %}
+  <img class="product-backdrop" src="{{ product.background.url }}" alt="" aria-hidden="true">
+  {% endif %}
+  <div class="product-navigation">
+    <a class="product-home-link" data-history-back href="{% url 'home' %}" aria-label="Назад" title="Назад">
+      <span aria-hidden="true">←</span>
+    </a>
+  </div>
+  {% include "catalog/includes/product_moderation.html" %}
+  <article class="product-panel" aria-labelledby="product-name">
+    {% include "catalog/includes/product_author.html" %}
+    <div class="product-purchase">
+      {% if product.image %}
+      {% include "includes/product_image.html" with image_class="product-photo" %}
+      {% else %}
+      <div class="product-photo product-photo-empty">Фото пока нет</div>
+      {% endif %}
+      <div class="product-summary">
+      <h1 id="product-name">{{ product.name }}</h1>
+      <div class="product-prices">
+        <span class="product-current-price">{{ product.price|floatformat:2 }} ₽</span>
+        {% if product.old_price and product.old_price > product.price %}
+        <del class="product-old-price">{{ product.old_price|floatformat:2 }} ₽</del>
+        {% endif %}
+      </div>
+      </div>
+      {% include "orders/includes/add_button.html" with button_class="product-buy" %}
+      <div class="product-detail-favorite">{% if product.is_active %}{% favorite_heart product "product" %}{% endif %}</div>
+      <p class="purchase-note" id="purchase-note">{% if product.stock %}Кнопка «Купить» добавляет товар в корзину.{% else %}Нет в наличии.{% endif %}</p>
+    </div>
+    {% include "catalog/includes/product_description.html" %}
+  </article>
+{% endblock %}
+
+{% block scripts %}
+  {% if perms.catalog.delete_product %}<script src="{% static 'js/product_delete.js' %}?v=delegated-2" defer></script>{% endif %}
+  <script src="{% static 'js/history_back.js' %}" defer></script>
+  <script src="{% static 'js/product_description.js' %}" defer></script>
+{% endblock %}

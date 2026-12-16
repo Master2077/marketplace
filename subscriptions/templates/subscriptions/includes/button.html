@@ -1,0 +1,12 @@
+{% if request.user.pk != author.pk %}
+  {% if request.user.is_authenticated %}
+  <form method="post" action="{% url 'subscriptions:update' author.pk %}" class="subscription-form">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="{% if subscribed %}unsubscribe{% else %}subscribe{% endif %}">
+    <button class="btn subscribe-button{% if subscribed %} is-following{% endif %}" type="submit" aria-pressed="{{ subscribed|yesno:'true,false' }}">{% if subscribed %}✓ Вы подписаны{% else %}+ Подписаться{% endif %}</button>
+    <p class="subscription-feedback" role="status" hidden></p>
+  </form>
+  {% else %}
+  <a class="btn subscribe-button" href="{% url 'login' %}?next={{ request.path|urlencode }}">+ Подписаться</a>
+  {% endif %}
+{% endif %}

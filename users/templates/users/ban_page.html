@@ -1,0 +1,7 @@
+{% extends base_template %}
+{% load static %}
+{% block content %}
+<link href="{% static 'css/account_ban.css' %}" rel="stylesheet">
+<section class="account-ban-page">{% include "users/includes/ban_form.html" %}</section>
+{% if base_template == "admin/base_site.html" %}<script src="{% static 'js/account_ban.js' %}" defer></script>{% endif %}
+{% endblock %}

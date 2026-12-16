@@ -5,10 +5,12 @@ from catalog.models import Product, Category
 
 
 class Command(BaseCommand):
+    """Заменяет товары и категории учебными данными из фикстуры."""
     help = 'Добавление тестовых товаров'
 
     @transaction.atomic
     def handle(self, *args, **kwargs):
+        """Удаляет текущие товары и категории, затем загружает фикстуру в одной транзакции."""
         Product.objects.all().delete()
         Category.objects.all().delete()
 

@@ -1,0 +1,6 @@
+{% extends "seller/product_form.html" %}
+
+{% block title %}{% if editing %}Редактировать пост{% else %}Написать пост{% endif %} — MarketPlace{% endblock %}
+{% block form_heading %}{% if editing %}Редактировать пост{% else %}Написать пост{% endif %}{% endblock %}
+{% block submit_label %}Сохранить пост{% endblock %}
+{% block cancel_url %}{% url 'seller' %}?section=blog{% endblock %}

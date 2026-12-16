@@ -1,0 +1,27 @@
+.profile-editor { width: min(580px, calc(100vw - 32px)); max-height: calc(100dvh - 40px); overflow-y: auto; padding: 28px; border: 1px solid var(--border); border-radius: 16px; background: var(--panel); color: var(--text); }
+.profile-editor::backdrop { background: rgb(0 0 0 / 65%); }
+.profile-editor h2 { margin: 0 0 24px; font-size: 24px; }
+.profile-media-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+.profile-media-heading h3 { margin: 0; font-size: 20px; flex: 1; text-align: center; }
+.profile-editor-divider { border: 0; border-top: 1px solid var(--border); opacity: 1; margin: 24px 0; }
+.profile-editor .dark-control { font-size: 14px; }
+.profile-avatar-field { margin-bottom: 24px; text-align: center; }
+.profile-avatar-picker { display: inline-flex; flex-direction: column; align-items: center; gap: 10px; cursor: pointer; color: var(--muted); font-size: 13px; }
+.avatar-crop { display: block; overflow: hidden; border-radius: 50%; }
+.avatar-crop-image { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: var(--avatar-x, 50%) var(--avatar-y, 50%); transform: scale(var(--avatar-zoom, 1)); transform-origin: var(--avatar-x, 50%) var(--avatar-y, 50%); }
+.avatar-crop-editor { width: min(240px, 100%); aspect-ratio: 1; margin: 0 auto 14px; background: var(--bg); box-shadow: 0 0 0 2px var(--border); cursor: grab; touch-action: none; user-select: none; }
+.avatar-crop-editor:active { cursor: grabbing; }
+.profile-avatar-field:focus-within .avatar-crop-editor { outline: 2px solid var(--accent); outline-offset: 3px; }
+.avatar-crop-controls { max-width: 320px; margin: 16px auto 0; text-align: left; }
+.avatar-crop-control { display: block; width: 100%; accent-color: var(--accent); }
+
+.profile-editor .product-form-field { margin-bottom: 18px; }
+.profile-editor .product-form-field label { display: block; margin-bottom: 8px; }
+.profile-editor .dark-control { display: block; width: 100%; padding: 10px; border: 1px solid #3b3b3b; border-radius: 6px; background: #222; color: var(--text); }
+.profile-editor .dark-control:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+.profile-editor .field-help { color: var(--muted); font-size: 13px; }
+.profile-editor .errorlist { margin: 8px 0; padding-left: 20px; color: #f07878; }
+.profile-editor .product-form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; }
+.profile-editor .product-delete-cancel { padding: 12px 18px; border: 1px solid var(--border); border-radius: 10px; background: var(--hover); color: var(--text); }
+.profile-editor .seller-primary-button { padding: 12px 18px; border: 0; border-radius: 10px; background: var(--accent); color: #fff; font-weight: 600; cursor: pointer; }
+.profile-editor .seller-primary-button:hover { background: #c62828; }
